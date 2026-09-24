@@ -6,13 +6,37 @@ A wireless, vision-guided autonomous blimp built on two ESP32 microcontroller bo
 
 ---
 
+## ⚡ Quick Start (5 Minutes)
+
+**TL;DR:** If you have two ESP32 boards, a camera, IMU, motors, and a battery, follow this bare-minimum checklist:
+
+1. **Install Arduino IDE** (https://www.arduino.cc/en/software)
+2. **Add ESP32 board support** (Arduino IDE → Preferences → Add Boards Manager URL: `https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json` → Boards Manager → Install "esp32")
+3. **Install libraries** (Sketch → Include Library → Manage Libraries → Search and install: Adafruit MPU6050, Adafruit Sensor)
+4. **Find your boards' MAC addresses** (Upload the WiFiScan example to each board and note the printed MAC)
+5. **Update firmware:**
+   - In `examples/blimp/blimp.ino` line 60: replace `baseStationAddress[]` with your base station MAC
+   - In `examples/base_station/base_station.ino` line 15: replace `blimpAddress[]` with your blimp MAC
+6. **Flash firmware:**
+   - Upload `examples/blimp/blimp.ino` to the blimp board
+   - Upload `examples/base_station/base_station.ino` to the base station board
+7. **Install Python packages:** `pip3 install pyserial pygame`
+8. **Update serial port** in `base_station.py` line 13 (e.g., `COM9` on Windows, `/dev/tty.usbmodem14201` on macOS)
+9. **Run ground control:** `python base_station.py`
+10. **Fly:** Press W/A/D/Q/E to control motors; press M to toggle autonomous mode
+
+**For detailed setup instructions, see [Installation & Setup](#installation--setup) below.**
+
+---
+
 ## Table of Contents
 
+- [⚡ Quick Start](#-quick-start-5-minutes)
 - [Project Overview](#project-overview)
 - [System Architecture](#system-architecture)
 - [Hardware Overview](#hardware-overview)
 - [Project Structure](#project-structure)
-- [Installation & Setup](#installation--setup)
+- [Installation & Setup (Detailed)](#installation--setup-detailed)
 - [Usage](#usage)
 - [Technical Details](#technical-details)
 - [Development & Contribution](#development--contribution)
@@ -607,7 +631,9 @@ Arduino library metadata. Tells the Arduino IDE that the `src/` directory contai
 
 ---
 
-## Installation & Setup
+## Installation & Setup (Detailed)
+
+This section walks you through a complete setup from zero to flying, assuming you have never done this before. Estimated time: **1–2 hours** (mostly waiting for downloads and firmware uploads).
 
 ### Prerequisites
 
@@ -658,122 +684,455 @@ Arduino library metadata. Tells the Arduino IDE that the `src/` directory contai
 
 ### Step 2: Determine MAC Addresses
 
-Each ESP32 has a unique 48-bit MAC address (6 bytes, e.g., `68:EE:8F:50:28:58`).
+Each ESP32 has a unique 48-bit MAC address (6 bytes, e.g., `68:EE:8F:50:28:58`). You need to find both your blimp board's MAC and your base station board's MAC.
 
-**For blimp board:**
-1. Open Arduino IDE
-2. File → Examples → WiFi → WiFiScan (or use this snippet):
+**What you'll do:**
+1. Create a simple sketch that reads each board's MAC address
+2. Upload it to the blimp board, read the output
+3. Upload it to the base station board, read the output
+4. Save both MAC addresses for the next step
+
+**Complete beginner-friendly steps:**
+
+1. **Open Arduino IDE** and create a new sketch (File → New)
+
+2. **Paste this code into the editor:**
    ```cpp
    #include <WiFi.h>
+   
    void setup() {
      Serial.begin(115200);
+     delay(1000);  // Wait for serial to be ready
+     
      WiFi.mode(WIFI_STA);
+     
      uint8_t mac[6];
      WiFi.macAddress(mac);
-     Serial.printf("Blimp MAC: %02X:%02X:%02X:%02X:%02X:%02X\n", 
-                   mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+     
+     Serial.println("\n\n=== MAC Address ===");
+     Serial.print("MAC: ");
+     for (int i = 0; i < 6; i++) {
+       if (mac[i] < 0x10) Serial.print("0");  // Leading zero for single-digit hex
+       Serial.print(mac[i], HEX);
+       if (i < 5) Serial.print(":");
+     }
+     Serial.println("\n");
+     Serial.println("Copy this MAC address to a text file!");
    }
-   void loop() {}
+   
+   void loop() {
+     delay(1000);
+   }
    ```
-3. Select the blimp board (Tools → Board → esp32 → ESP32-S3 Dev Module, or your specific variant)
-4. Upload the sketch
-5. Open Serial Monitor (Tools → Serial Monitor, 115,200 baud)
-6. Note the printed MAC address
 
-**Repeat for base station board.**
+3. **For the BLIMP board:**
+   - Connect the blimp board to your Mac via USB
+   - Tools → Board → Select "ESP32-S3 Dev Module" (or your specific board variant)
+   - Tools → Port → Select the USB port that appeared
+   - Click Upload (or Ctrl+U)
+   - Wait for "Upload complete" message
+   - Click the Serial Monitor icon (top-right corner, or Tools → Serial Monitor)
+   - Make sure the baud rate is set to **115200** (bottom-right of Serial Monitor)
+   - You should see output like:
+     ```
+     === MAC Address ===
+     MAC: 68:EE:8F:50:28:58
+     
+     Copy this MAC address to a text file!
+     ```
+   - **Copy and save this MAC** (e.g., in a text file called `MAC_addresses.txt`)
+   - Label this as: **BLIMP MAC = 68:EE:8F:50:28:58** (your actual MAC will be different)
+
+4. **For the BASE STATION board:**
+   - Disconnect the blimp board
+   - Connect the base station board to your Mac via USB
+   - Tools → Port → Select the NEW USB port that appeared (should be different from before)
+   - Click Upload again (same sketch, different board)
+   - Open Serial Monitor
+   - You should see a different MAC address
+   - **Copy and save this MAC** 
+   - Label this as: **BASE STATION MAC = XX:XX:XX:XX:XX:XX** (your actual MAC)
+
+**Common issue:** If you get "Failed to upload," check that you've selected the correct board and port. The board must be connected via USB and the port must be visible in Tools → Port.
+
+**Now you have two MAC addresses.** These are crucial for the next step.
 
 ### Step 3: Update MAC Addresses in Firmware
 
-**In `examples/blimp/blimp.ino` (line 60):**
-```cpp
-uint8_t baseStationAddress[] = {0x30, 0x30, 0xF9, 0x17, 0xFB, 0x8C};
-```
-Replace with the actual MAC address of your base station board.
+Now you'll update the firmware code to use your actual MAC addresses. This is **critical**—if the MAC addresses don't match, the blimp and base station can't talk to each other.
 
-**In `examples/base_station/base_station.ino` (line 15):**
-```cpp
-uint8_t blimpAddress[] = {0x68, 0xee, 0x8f, 0x50, 0x28, 0x58};
-```
-Replace with the actual MAC address of your blimp board.
+**What you need:**
+- Your BLIMP MAC address (from Step 2)
+- Your BASE STATION MAC address (from Step 2)
+
+**Format conversion:** The MAC address `68:EE:8F:50:28:58` becomes `{0x68, 0xEE, 0x8F, 0x50, 0x28, 0x58}` in code. Just replace the colons with `, 0x` and add `{0x` at the start and `}` at the end.
+
+**Example:** If your base station MAC is `30:30:F9:17:FB:8C`, it becomes `{0x30, 0x30, 0xF9, 0x17, 0xFB, 0x8C}`
+
+**Step 3a: Update the Blimp Firmware**
+
+1. Open `examples/blimp/blimp.ino` in Arduino IDE (File → Open)
+2. Go to line 60 (Ctrl+G, then type 60)
+3. Find this line:
+   ```cpp
+   uint8_t baseStationAddress[] = {0x30, 0x30, 0xF9, 0x17, 0xFB, 0x8C};
+   ```
+4. Replace the six numbers with your BASE STATION MAC (converted to hex format)
+   - **Example replacement (if your base station MAC is 68:EE:8F:50:28:58):**
+     ```cpp
+     uint8_t baseStationAddress[] = {0x68, 0xEE, 0x8F, 0x50, 0x28, 0x58};
+     ```
+5. **Save the file** (Ctrl+S)
+
+**Step 3b: Update the Base Station Firmware**
+
+1. Open `examples/base_station/base_station.ino` in Arduino IDE
+2. Go to line 15
+3. Find this line:
+   ```cpp
+   uint8_t blimpAddress[] = {0x68, 0xee, 0x8f, 0x50, 0x28, 0x58};
+   ```
+4. Replace the six numbers with your BLIMP MAC (converted to hex format)
+   - **Example replacement (if your blimp MAC is 30:30:F9:17:FB:8C):**
+     ```cpp
+     uint8_t blimpAddress[] = {0x30, 0x30, 0xF9, 0x17, 0xFB, 0x8C};
+     ```
+5. **Save the file** (Ctrl+S)
+
+**Sanity check:** The base station should know the blimp's MAC, and the blimp should know the base station's MAC. If you got them backwards, wireless communication will fail.
 
 ### Step 4: Configure Serial Port (PC)
 
-**In `base_station.py` (line 13):**
-```python
-SERIAL_PORT = "COM9"  # Change to your system's port
-```
+The `base_station.py` script needs to know which USB port your base station board is connected to. This varies by operating system.
 
-**To find your port:**
-- **Windows:** Device Manager → Ports (COM & LPT) → Look for "USB Serial Device"
-- **macOS:** Terminal: `ls /dev/tty.usb*` or `ls /dev/tty.usbmodem*`
-- **Linux:** Terminal: `ls /dev/ttyUSB*` or `ls /dev/ttyACM*`
+**Step 4a: Find your serial port**
+
+**On macOS:**
+1. Open Terminal (Cmd+Space, type "Terminal")
+2. Paste this command:
+   ```bash
+   ls -la /dev/tty.usbmodem* /dev/tty.usbserial*
+   ```
+3. You should see output like `/dev/tty.usbmodem14201` or `/dev/tty.usbserial-1420`
+4. Copy this path (the full path, e.g., `/dev/tty.usbmodem14201`)
+
+**On Windows:**
+1. Open Device Manager (right-click Start Menu → Device Manager)
+2. Expand "Ports (COM & LPT)"
+3. Look for "USB Serial Device (COM9)" or similar
+4. Note the COM port number (e.g., COM9, COM5, etc.)
+
+**On Linux:**
+1. Open Terminal
+2. Paste this command:
+   ```bash
+   ls -la /dev/ttyUSB* /dev/ttyACM*
+   ```
+3. You should see `/dev/ttyUSB0`, `/dev/ttyACM0`, or similar
+4. Copy this path
+
+**Step 4b: Update base_station.py**
+
+1. Open `base_station.py` in any text editor (e.g., VS Code)
+2. Go to line 13:
+   ```python
+   SERIAL_PORT = "COM9"  # Adjust for your OS ('/dev/ttyUSB0' or '/dev/ttyACM0')
+   ```
+3. Replace with your actual port:
+   - **macOS example:** `SERIAL_PORT = "/dev/tty.usbmodem14201"`
+   - **Windows example:** `SERIAL_PORT = "COM9"`
+   - **Linux example:** `SERIAL_PORT = "/dev/ttyUSB0"`
+4. **Save the file** (Ctrl+S)
+
+**Tip:** If you're not sure which port is the base station, try disconnecting the base station and running `ls /dev/tty.usb*` again to see what disappears. That's your port.
 
 ### Step 5: Flash Blimp Firmware
 
-1. Connect blimp board to PC via USB
-2. Arduino IDE: Tools → Board → Select "ESP32-S3 Dev Module" (or your variant)
-3. Tools → Port → Select the USB port
-4. Open `examples/blimp/blimp.ino`
-5. Sketch → Upload (or Ctrl+U)
-6. Wait for upload to complete
-7. Open Serial Monitor (115,200 baud) to verify debug output
+This step uploads the flight control code to the blimp board. The blimp will not fly until this is done.
 
-**Expected output on Serial Monitor:**
-```
-[ESP-NOW] Telemetry send failed to enqueue, err=...  (initial, until base station is paired)
-[MODE] MANUAL | [STATE] MANUAL | [MOTORS] M1: 0 | M2: 0 | M3: 0 | M4: 0
-```
+**Detailed steps:**
 
-### Step 6: Flash Base Station Firmware
+1. **Connect the blimp board to your Mac via USB** (use a good USB cable; cheap cables sometimes don't work)
 
-1. Disconnect blimp board
-2. Connect base station board to PC via USB
-3. Arduino IDE: Tools → Port → Select the new USB port
-4. Open `examples/base_station/base_station.ino`
-5. Sketch → Upload
-6. Wait for upload to complete
-7. Open Serial Monitor (115,200 baud) to verify
+2. **In Arduino IDE, select the board:**
+   - Click Tools → Board → esp32
+   - Scroll down and select "ESP32-S3 Dev Module" (or the specific variant you have)
+   - If you don't see "esp32" options, you didn't complete the Prerequisites. Go back and install the ESP32 board support.
+
+3. **Select the USB port:**
+   - Click Tools → Port
+   - Select the port that appeared (should have "usbmodem" or "usbserial" in the name)
+   - **Important:** If you don't see a port, the USB cable isn't working or the board isn't recognized. Try:
+     - A different USB cable
+     - A different USB port on your Mac
+     - Restarting Arduino IDE
+
+4. **Open the firmware file:**
+   - Click File → Open
+   - Navigate to `examples/blimp/blimp.ino` in your project folder
+   - The file opens in a new tab
+
+5. **Upload the firmware:**
+   - Click the Upload button (right arrow icon, or Ctrl+U)
+   - **Do NOT unplug the board during upload**
+   - Wait for the message "Upload complete" (should take 30–60 seconds)
+   - If upload fails, check the error message in the console. Common fixes:
+     - Try clicking Upload again
+     - Try a different USB port
+     - Restart Arduino IDE
+
+6. **Verify the upload:**
+   - Open the Serial Monitor (Tools → Serial Monitor)
+   - Make sure the baud rate is set to **115200** (bottom-right corner)
+   - You should see debug output starting with:
+     ```
+     [MODE] MANUAL | [STATE] MANUAL | [MOTORS] M1: 0 | M2: 0 | M3: 0 | M4: 0
+     ```
+   - If you see this, the blimp firmware is working! ✓
 
 **Expected output:**
 ```
-[ESP-NOW] Control send failed (no ACK from blimp)  (initial, until blimp is powered on)
+[ESP-NOW] Telemetry send failed to enqueue, err=...  (normal at first, until base station is paired)
+[MODE] MANUAL | [STATE] MANUAL | [MOTORS] M1: 0 | M2: 0 | M3: 0 | M4: 0
+[MODE] MANUAL | [STATE] MANUAL | [MOTORS] M1: 0 | M2: 0 | M3: 0 | M4: 0
+...
 ```
 
-### Step 7: Calibrate Camera Color Mask (Optional but Recommended)
+You can keep the Serial Monitor open for debugging, but it's not required.
 
-This step tunes the LAB color threshold to detect your specific target color.
+### Step 6: Flash Base Station Firmware
 
-1. Flash `examples/calibrate/calibrate.ino` onto the blimp board (temporary replacement for `blimp.ino`)
-2. Power up the blimp board and connect USB to PC
-3. Run `python examples/calibrate/calibrate.py`
-4. Point the camera at your target color
-5. Press keys to adjust thresholds:
-   - `1` / `Q`: Decrease / increase L_min
-   - `2` / `W`: Decrease / increase L_max
-   - `3` / `E`: Decrease / increase A_min
-   - `4` / `R`: Decrease / increase A_max
-   - `5` / `T`: Decrease / increase B_min
-   - `6` / `Y`: Decrease / increase B_max
-6. When the mask correctly highlights your target, note the printed C++ struct
-7. Update `src/Vision.h` (line 93) with the new `THRESHOLD_BLIMP` values
-8. Re-flash `examples/blimp/blimp.ino` onto the blimp board
+This step uploads the wireless relay code to the base station board.
 
-### Step 8: Test Communications
+**Detailed steps:**
 
-1. Power up blimp board (battery)
-2. Connect base station board to PC via USB
-3. Run `python base_station.py`
-4. Expected output in terminal:
+1. **Disconnect the blimp board from USB** (unplug it)
+
+2. **Connect the base station board to your Mac via USB**
+
+3. **In Arduino IDE, select the board:**
+   - Click Tools → Board → esp32
+   - Select "ESP32-S3 Dev Module" (or your variant)
+   - This should be the same selection as Step 5
+
+4. **Select the USB port:**
+   - Click Tools → Port
+   - Select the port that appeared (should be different from the blimp port)
+   - It will likely have a different serial number in the name
+
+5. **Open the firmware file:**
+   - Click File → Open
+   - Navigate to `examples/base_station/base_station.ino`
+
+6. **Upload the firmware:**
+   - Click Upload (Ctrl+U)
+   - Wait for "Upload complete"
+
+7. **Verify the upload:**
+   - Open Serial Monitor (Tools → Serial Monitor)
+   - Set baud rate to **115200**
+   - You should see:
+     ```
+     [ESP-NOW] Control send failed (no ACK from blimp)  (normal at first)
+     ```
+   - This is expected output—it means the base station is trying to talk to the blimp, but the blimp isn't powered on yet.
+
+**Now both boards have firmware loaded!** The base station is waiting to relay commands, and the blimp is waiting for commands.
+
+### Step 7: Calibrate Camera Color Mask (Highly Recommended)
+
+**Why:** The blimp needs to know what color to track. Different target colors (red, green, blue, etc.) and different lighting conditions require different color thresholds. This step lets you tune the threshold interactively before flying.
+
+**What you'll do:** Flash a special calibration firmware to the blimp, run a PC tool that streams live camera images, and adjust color sliders until your target color is correctly detected.
+
+**Step 7a: Flash Calibration Firmware**
+
+1. **Disconnect the base station board** (unplug it)
+2. **Connect the blimp board** to USB (if not already)
+3. **In Arduino IDE:**
+   - File → Open → `examples/calibrate/calibrate.ino`
+   - Tools → Board → "ESP32-S3 Dev Module" (blimp board)
+   - Tools → Port → The blimp's port
+   - Click Upload (Ctrl+U)
+   - Wait for "Upload complete"
+
+**Step 7b: Run the Calibration Tool**
+
+1. **Keep the blimp board connected via USB**
+
+2. **Open Terminal and navigate to the project folder:**
+   ```bash
+   cd "/Users/patrickmulikuza/Desktop/My projects/Swarm Robotics Club/ESP-FLY-BLIMP-WITH-CAM"
    ```
-   Connected to Base Station on COM9 (or your port)
-   Control & Benchmark Active
-   ...
-   [TELEMETRY] Motors: [0, 0, 0, 0] || Vision: CX:  0 CY:  0 W:  0 H:  0 Px:    0 || ...
-   [COMMAND] Mode: MANUAL || Motors: [0, 20, 0, 0]
-   [LATENCY] Delta:   X.XmsX | Avg:   X.Xms | Rate: XXX.X FPS | Queue: XB
+
+3. **Run the calibration script:**
+   ```bash
+   python3 examples/calibrate/calibrate.py
+   ```
+   
+   **If you get an error about missing libraries:**
+   ```bash
+   pip3 install opencv-python
+   ```
+   Then run the script again.
+
+4. **A pygame window opens** showing a live camera feed. Point your target color at the camera in good lighting.
+
+5. **Adjust the color thresholds using your keyboard:**
+   - **`1` / `Q`**: Decrease / increase L_min (lightness lower bound)
+   - **`2` / `W`**: Decrease / increase L_max (lightness upper bound)
+   - **`3` / `E`**: Decrease / increase A_min (green-red lower bound)
+   - **`4` / `R`**: Decrease / increase A_max (green-red upper bound)
+   - **`5` / `T`**: Decrease / increase B_min (blue-yellow lower bound)
+   - **`6` / `Y`**: Decrease / increase B_max (blue-yellow upper bound)
+
+6. **Goal:** Adjust sliders until the **white overlay** on the camera image **exactly covers your target color** and nothing else.
+   - White = pixels matching the color threshold (will be tracked)
+   - Black = pixels not matching (will be ignored)
+   - If you see white on unwanted objects, tighten the threshold
+   - If your target has black spots, loosen the threshold
+
+7. **Once calibration is complete,** look at the Terminal output. You should see a line like:
+   ```
+   LAB Thresholds -> L:[20, 60] A:[10, 50] B:[1, 30]
+   C++ Struct Copy: {20, 60, 10, 50, 1, 30}
    ```
 
-If telemetry appears, the system is working! If not, troubleshoot below.
+8. **Copy the C++ struct** (the 6 numbers in curly braces). You'll paste this into the firmware next.
+
+**Step 7c: Update the Firmware with New Thresholds**
+
+1. **Open `src/Vision.h`** in your text editor
+2. **Go to line 93:**
+   ```cpp
+   static constexpr LabThreshold THRESHOLD_BLIMP = {20, 60, 10, 50, 1, 30};
+   ```
+3. **Replace the 6 numbers with your calibrated values** (from the Terminal output):
+   - Example: If calibration gave you `{15, 65, 5, 55, 0, 35}`, change it to:
+     ```cpp
+     static constexpr LabThreshold THRESHOLD_BLIMP = {15, 65, 5, 55, 0, 35};
+     ```
+4. **Save the file** (Ctrl+S)
+
+**Step 7d: Re-flash the Flight Firmware**
+
+1. **In Arduino IDE:**
+   - File → Open → `examples/blimp/blimp.ino` (back to the main flight firmware)
+   - Tools → Board → "ESP32-S3 Dev Module" (blimp board)
+   - Tools → Port → The blimp's port
+   - Click Upload (Ctrl+U)
+   - Wait for "Upload complete"
+
+2. **Open Serial Monitor** and verify you see the normal flight telemetry:
+   ```
+   [MODE] MANUAL | [STATE] MANUAL | [MOTORS] M1: 0 | M2: 0 | M3: 0 | M4: 0
+   ```
+
+**Calibration complete!** The blimp now knows what color to track.
+
+**Note:** If lighting changes significantly (e.g., you fly outdoors), you may need to recalibrate. For robustness, try to fly in consistent lighting or choose a very colorful target (e.g., bright neon orange).
+
+### Step 8: Test Communications (Before First Flight)
+
+This is a critical test to verify that all three layers (PC ↔ Base Station ↔ Blimp) are talking to each other before you power up the motors.
+
+**Step 8a: Connect Everything**
+
+1. **Power up the blimp board:**
+   - Connect the battery to the blimp ESP32 board
+   - Do **NOT** attach propellers yet (safety first!)
+   - The board should light up (LED on board, or lights in the camera/sensors)
+
+2. **Connect the base station board to your Mac via USB:**
+   - Use the same USB cable as before
+   - Verify it appears in Tools → Port in Arduino IDE
+
+3. **Open a terminal on your Mac** (Cmd+Space, type "Terminal")
+
+4. **Navigate to the project folder:**
+   ```bash
+   cd "/Users/patrickmulikuza/Desktop/My projects/Swarm Robotics Club/ESP-FLY-BLIMP-WITH-CAM"
+   ```
+
+5. **Run the ground control software:**
+   ```bash
+   python base_station.py
+   ```
+
+**Step 8b: Verify Telemetry Output**
+
+You should see output starting to print in the Terminal:
+
+```
+Connected to Base Station on /dev/tty.usbmodem14201
+Control & Benchmark Active
+Controls: Hold 'W' (M1+M2=25) | 'A' (+M1=25) | 'D' (+M2=25) | 'Q' (M3=25) | 'E' (M4=25)
+Press 'M' to toggle MANUAL <-> AUTONOMOUS (yaw-only) mode
+NOTE: click into the small 'Base Station Controls' window for keyboard input to register
+Xbox controller: Left stick = forward/steer | Right stick Y = up/down | 'A' = toggle mode
+
+[TELEMETRY] Motors: [0, 20, 0, 0] || Vision: CX:  0 CY:  0 W:  0 H:  0 Px:    0 || IMU: AX: -0.1 AY: -0.2 AZ: -9.8 TZ: -0.0 || Yaw Error:  0.0deg || Batt: 4.15V  || State: MANUAL
+[COMMAND] Mode: MANUAL                || Motors: [0, 20, 0, 0]
+[LATENCY] Delta:   10.2ms | Avg:   10.5ms | Rate: 95.2 FPS | Queue: 0B
+```
+
+**What this means:**
+- **Motors [0, 20, 0, 0]:** Motors M2 (vertical) is at 20% power; others are off. This is the idle "hover" power.
+- **Vision CX: 0 CY: 0 W: 0 H: 0:** No colored target detected (normal if there's nothing in front of the camera)
+- **IMU AX/AY/AZ:** Acceleration readings (AZ ≈ -9.8 is Earth's gravity, normal)
+- **Batt: 4.15V:** Battery voltage (good if between 3.5–4.2V for 1S LiPo)
+- **State: MANUAL:** Blimp is in manual control mode
+- **Rate: 95.2 FPS:** Telemetry is arriving at ~95 frames per second (excellent)
+
+**If you see this output, SUCCESS!** ✅ The wireless link is working.
+
+**Step 8c: Test Keyboard Input (Optional)**
+
+1. **Click the pygame window** titled "Base Station Controls" to give it focus
+2. **Press 'W'** on your keyboard
+3. **Check the Terminal output** for the next line
+4. You should see:
+   ```
+   [COMMAND] Mode: MANUAL                || Motors: [50, 20, 0, 50]
+   ```
+   (Motors M1 and M4 increased by 50)
+
+If the motors changed, keyboard input is working! ✅
+
+**Step 8d: Test Mode Toggle (Optional)**
+
+1. **Press 'M'** to toggle to autonomous mode
+2. **Check the output:**
+   ```
+   [COMMAND] Mode: AUTONOMOUS (yaw-only) || Motors: [0, 0, 0, 0]
+   ```
+3. **Press 'M' again** to toggle back to manual mode
+
+If mode changes, the toggle is working! ✅
+
+**Step 8e: Stop the Test**
+
+1. **Press Ctrl+C** in the Terminal to stop `base_station.py`
+2. You should see:
+   ```
+   --- Benchmark Summary ---
+   Total Frames Received : XXX
+   Total Test Duration   : XX.XX s
+   Average Frame Delta   : XX.XX ms
+   Min / Max Delta Jitter: X.XX ms / XX.XX ms
+   Average Throughput    : XX.X FPS
+   Exiting...
+   ```
+3. **Disconnect the base station** from USB
+4. **Disconnect the battery** from the blimp board
+
+**Troubleshooting:** If telemetry doesn't appear, see the [Troubleshooting](#troubleshooting) section below.
+
+---
+
+## ✈️ Ready to Fly!
+
+If you've completed all 8 steps and telemetry is flowing, you're ready for your first flight! See the [Usage](#usage) section for how to fly manually and autonomously.
 
 ---
 
