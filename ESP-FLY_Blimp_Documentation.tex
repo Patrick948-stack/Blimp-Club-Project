@@ -1,0 +1,851 @@
+\documentclass[11pt,a4paper,oneside]{book}
+\usepackage[margin=1in]{geometry}
+\usepackage[utf-8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{color}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{multirow}
+
+% Code formatting
+\lstset{
+  language=C++,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue},
+  commentstyle=\color{gray},
+  stringstyle=\color{red},
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=2,
+  frame=single,
+  backgroundcolor=\color{white}
+}
+
+% Header and footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\thepage}
+\fancyhead[L]{\leftmark}
+
+\title{ESP-FLY Blimp with Camera\\
+\Large Autonomous Lighter-Than-Air Robot for LARC IAR 2026}
+\author{Lehigh Aerial Swarms Club\\
+Advised by Professor David Saldaña}
+\date{September 2026}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+\newpage
+
+\chapter{Introduction}
+
+\section{Project Overview}
+
+The ESP-FLY Blimp is a complete autonomous robotic system designed for the \textbf{International Airship Racing (IAR)} category of the \textbf{Latin American Robotics Competition (LARC)}. The project combines embedded firmware, real-time sensor fusion, wireless communication, and ground-station software in a fully integrated platform.
+
+This documentation serves as the technical reference for:
+\begin{itemize}
+  \item \textbf{Hardware}: Board selection, GPIO mapping, motor control, sensor integration
+  \item \textbf{Firmware}: Embedded C++ running on ESP32 microcontrollers
+  \item \textbf{Autonomy}: Vision-based tracking, state machines, proportional control
+  \item \textbf{Setup}: Installation, calibration, and pre-flight procedures
+  \item \textbf{Troubleshooting}: Diagnosis and repair workflows
+  \item \textbf{Competition}: LARC 2026 event details and requirements
+\end{itemize}
+
+\subsection{What This Project Does}
+
+The ESP-FLY Blimp combines:
+
+\begin{enumerate}
+  \item \textbf{Autonomous vision-based tracking}: An onboard camera detects colored objects in real time and calculates target position and size.
+  \item \textbf{IMU-stabilized flight}: A motion sensor (MPU6050 accelerometer + gyroscope) enables stable hovering, orientation feedback, and precise rotation control.
+  \item \textbf{Wireless remote control}: A ground operator commands the blimp via keyboard, with live telemetry streamed back to the PC.
+  \item \textbf{Waypoint-based autonomy}: In autonomous mode, the blimp tracks targets and executes pre-programmed rotation sequences.
+  \item \textbf{Real-time data logging}: All telemetry (motor speeds, camera data, IMU readings, battery voltage, flight state) is logged to disk.
+\end{enumerate}
+
+\section{Why This Matters: LARC International Airship Racing}
+
+\subsection{Competition Context}
+
+LARC (Latin American Robotics Competition) is a national-level robotics competition held annually alongside the Latin American Robotics Symposium (LARS). The 2026 edition is scheduled for \textbf{November 4--6, 2026} at Universidad Militar Nueva Granada in Bogotá, Colombia.
+
+The International Airship Racing (IAR) category challenges teams to build and operate autonomous lighter-than-air (LTA) robotic systems—robotic blimps—in a constrained indoor environment. The competition emphasizes:
+
+\begin{itemize}
+  \item \textbf{Reliable autonomy} under severe practical constraints
+  \item \textbf{Limited payload capacity} and sensing/actuation authority
+  \item \textbf{Difficult vehicle dynamics} (buoyancy, drift, slow response)
+  \item \textbf{Robust design} that can be repeatedly calibrated, tested, and deployed
+  \item \textbf{Multi-agent coordination} when operating multiple vehicles
+\end{itemize}
+
+The skills developed through IAR are relevant to real-world applications such as disaster response, reconnaissance, surveillance, and delivery of supplies where long endurance and low-speed aerial operation are valuable.
+
+\subsection{Why Blimps Are Hard}
+
+A blimp is not a conventional wheeled robot or multirotor drone. It is:
+
+\begin{itemize}
+  \item \textbf{Buoyant}: Helium provides lift, but that lift is limited and must be managed carefully.
+  \item \textbf{Slow-moving}: Thrust authority is limited; the vehicle accelerates slowly and has momentum.
+  \item \textbf{Drift-prone}: Air currents and vibration affect stability; the vehicle is easily nudged off course.
+  \item \textbf{Mass-constrained}: Every gram of sensing, processing, propulsion, and structural support must be justified by its contribution to the mission.
+\end{itemize}
+
+The result: building a competition-ready blimp requires integrated thinking across mechanical design, electrical systems, embedded firmware, computer vision, control theory, and autonomous decision-making.
+
+\chapter{System Architecture}
+
+\section{Three-Layer Communication Model}
+
+The system is organized as three cooperating layers, each running on different hardware:
+
+\begin{center}
+\textbf{Layer 1: Ground Control Station (PC)}
+\end{center}
+
+The operator runs Python ground-station software on a laptop or desktop computer. The operator:
+\begin{itemize}
+  \item Presses keys (W/A/D/Q/E) or moves a joystick to command motor outputs
+  \item Sees real-time telemetry on a terminal display
+  \item Monitors camera feed and sensor data
+  \item Enables/disables autonomous flight mode
+  \item Records all flight logs for post-flight analysis
+\end{itemize}
+
+\begin{center}
+\textbf{Layer 2: Base Station Board (ESP32-S3)}
+\end{center}
+
+A second ESP32 board sits on the ground and acts as a wireless relay:
+\begin{itemize}
+  \item Receives command packets from the PC over USB serial (115.2k baud)
+  \item Parses framed serial packets
+  \item Forwards commands to the blimp board over ESP-NOW (2.4 GHz radio)
+  \item Receives telemetry packets from the blimp board
+  \item Relays telemetry back to the PC over USB serial
+  \item Tracks link quality and detects signal loss
+\end{itemize}
+
+\begin{center}
+\textbf{Layer 3: Blimp Board (ESP-FLY)}
+\end{center}
+
+An ESP32 board mounted on the flying blimp runs the flight control firmware:
+\begin{itemize}
+  \item Receives control commands from the base station via ESP-NOW
+  \item Acquires sensor data from the camera and IMU
+  \item Runs vision-based blob detection and tracking
+  \item Executes the autonomous state machine (if enabled)
+  \item Computes motor outputs using proportional or autonomous control modes
+  \item Applies a failsafe timeout (1 second motor shutdown if radio link is lost)
+  \item Measures battery voltage and monitors power consumption
+  \item Sends telemetry packets back to the base station
+\end{itemize}
+
+\section{Wireless Communication: ESP-NOW Protocol}
+
+\textbf{ESP-NOW} is Espressif's low-latency, low-power point-to-point wireless protocol operating at 2.4 GHz. Key features:
+
+\begin{itemize}
+  \item \textbf{Direct}: No WiFi network needed; point-to-point between two MAC addresses
+  \item \textbf{Low-latency}: Typical round-trip latency is 10--50 ms
+  \item \textbf{Low-power}: Consumes minimal current for short-range communication
+  \item \textbf{Fixed packet size}: Messages are limited to 250 bytes, enabling deterministic behavior
+  \item \textbf{No guarantee}: Packets can be lost; the caller must implement retry and timeout logic
+\end{itemize}
+
+\textbf{Binary packet structure:} All wireless communication uses fixed-size binary structures (C structs):
+\begin{itemize}
+  \item \textbf{ControlPacket}: Command from base station to blimp (motor outputs, mode flags, etc.)
+  \item \textbf{TelemetryPacket}: Data from blimp to base station (sensor readings, motor outputs, battery voltage, flight state, etc.)
+\end{itemize}
+
+Fixed-size packets enable deterministic real-time communication without the parsing overhead of text-based protocols.
+
+\section{Serial Communication: Framing Protocol}
+
+The base station and ground control station communicate over USB serial (standard FTDI or CH340 USB-to-serial adapter) at 115,200 baud.
+
+\textbf{Framing:} Each packet is framed with a header and footer to allow the PC software to detect packet boundaries and resynchronize on corruption:
+
+\begin{lstlisting}
+[0x00 0xBB 0x66 0xFF] [ControlPacket payload] [0xFF 0x66 0xBB 0x00]
+[0x00 0xBB 0x66 0xFF] [TelemetryPacket payload] [0xFF 0x66 0xBB 0x00]
+\end{lstlisting}
+
+The magic bytes (0x00, 0xBB, 0x66, 0xFF) are chosen to be unlikely to appear in random binary data, reducing false synchronization.
+
+\chapter{Hardware Overview}
+
+\section{Bill of Materials}
+
+\begin{tabularx}{\textwidth}{|l|X|r|}
+\hline
+\textbf{Component} & \textbf{Purpose} & \textbf{Qty} \\
+\hline
+ESP-FLY Board & Flight control microcontroller with integrated camera connector & 1 \\
+\hline
+ESP32-S3 DevKit or Generic ESP32 & Base station wireless relay & 1 \\
+\hline
+OV2640 Camera (via FPC connector) & 320×240 or higher resolution; integrated to ESP-FLY & 1 \\
+\hline
+MPU6050 IMU & 3-axis accelerometer + 3-axis gyroscope; I2C interface & 1 \\
+\hline
+Brushless DC Motors (outrunner style) & 4× for quad configuration (M1/M2/M3/M4) & 4 \\
+\hline
+Electronic Speed Controller (ESC) & 1× per motor; typical 10--30A rating & 4 \\
+\hline
+Propellers & Match motor KV and desired thrust profile; typically 4--6 inch & 8--12 \\
+\hline
+Lithium Polymer (LiPo) Battery & 3S or 4S; 1000--2000 mAh typical; XT60 or similar connector & 1 \\
+\hline
+Battery Management System (BMS) & Voltage divider for ADC-based monitoring (optional) & 1 \\
+\hline
+Frame / Gondola & Carbon fiber, 3D-printed, or balsa; minimal mass & 1 \\
+\hline
+Helium Envelope & Latex or mylar balloon; sized for neutral buoyancy & 1 \\
+\hline
+Wiring & 22--24 AWG; minimize total mass & - \\
+\hline
+USB-to-Serial Adapter & For ground station connection (FTDI or CH340) & 1 \\
+\hline
+\end{tabularx}
+
+\section{Motor Configuration}
+
+Four motors are arranged in a quad layout for yaw, pitch, and altitude control:
+
+\begin{verbatim}
+           M1 (Front Right)
+              /\
+            /    \
+          /        \
+        /            \
+      M4              M2
+    (Front Left)  (Rear Right)
+        \            /
+          \        /
+            \    /
+              \/
+           M3 (Rear Left)
+\end{verbatim}
+
+Each motor produces upward thrust. By varying the speed of each motor, the blimp can:
+\begin{itemize}
+  \item \textbf{Altitude}: Increase all four motors equally
+  \item \textbf{Pitch}: Increase front motors (M1, M4) or rear motors (M2, M3)
+  \item \textbf{Yaw}: Increase clockwise motors (M1, M3) or counterclockwise motors (M2, M4)
+\end{itemize}
+
+\section{GPIO Pinout (ESP-FLY)}
+
+\begin{tabularx}{\textwidth}{|l|l|l|}
+\hline
+\textbf{Pin} & \textbf{Function} & \textbf{Purpose} \\
+\hline
+GPIO 32 & PWM (Motor M1) & Front Right motor speed \\
+\hline
+GPIO 33 & PWM (Motor M2) & Rear Right motor speed \\
+\hline
+GPIO 25 & PWM (Motor M3) & Rear Left motor speed \\
+\hline
+GPIO 26 & PWM (Motor M4) & Front Left motor speed \\
+\hline
+GPIO 21 & LED & Status indicator (optional) \\
+\hline
+GPIO 14 & I2C SDA & MPU6050 data line \\
+\hline
+GPIO 15 & I2C SCL & MPU6050 clock line \\
+\hline
+GPIO 35 & ADC & Battery voltage measurement (via divider) \\
+\hline
+\end{tabularx}
+
+\textit{Camera pins:} The ESP-FLY board includes dedicated pins for the OV2640 camera (XCLK, SIOD, SIOC, VSYNC, HREF, PCLK, Y0--Y9).
+
+\chapter{Installation \& Setup}
+
+\section{Prerequisites}
+
+Before you begin, ensure you have:
+\begin{itemize}
+  \item Two ESP32-compatible boards (ESP-FLY and a generic ESP32-S3 or similar)
+  \item A camera module compatible with your board (OV2640, OV5640, etc.)
+  \item An MPU6050 IMU breakout board
+  \item Four brushless motors with ESCs
+  \item A LiPo battery
+  \item USB cables and a computer with Python 3.12+ installed
+  \item Arduino IDE (version 2.0+)
+  \item A soldering iron, wires, connectors, and basic tools
+\end{itemize}
+
+\section{Step 1: Install Arduino IDE}
+
+\begin{enumerate}
+  \item Download Arduino IDE from \texttt{https://www.arduino.cc/en/software}
+  \item Install and launch the IDE
+  \item Note the location of the IDE (you will configure board support)
+\end{enumerate}
+
+\section{Step 2: Add ESP32 Board Support}
+
+\begin{enumerate}
+  \item Open Arduino IDE → Preferences
+  \item In the \textbf{Additional Boards Manager URLs} field, paste:
+  \begin{verbatim}
+https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
+  \end{verbatim}
+  \item Click OK
+  \item Open Sketch → Include Library → Manage Libraries
+  \item Search for and install: \textbf{esp32} (by Espressif Systems)
+  \item Wait for installation to complete
+\end{enumerate}
+
+\section{Step 3: Install Required Libraries}
+
+In Arduino IDE → Sketch → Include Library → Manage Libraries, search for and install:
+\begin{itemize}
+  \item \textbf{Adafruit MPU6050} (Adafruit)
+  \item \textbf{Adafruit Sensor} (Adafruit)
+  \item Any camera-specific libraries (if using OV5640 or other variants)
+\end{itemize}
+
+\section{Step 4: Determine MAC Addresses}
+
+Each ESP32 board has a unique MAC address. You must configure the firmware with the MAC of the other board to establish ESP-NOW communication.
+
+\subsection{Find Your Boards' MAC Addresses}
+
+\begin{enumerate}
+  \item Connect your first ESP32 board to your computer via USB
+  \item Open Arduino IDE → File → Examples → WiFi → WiFiScan
+  \item Select the correct board type and serial port (Tools menu)
+  \item Upload the sketch
+  \item Open the Serial Monitor (Tools → Serial Monitor, 115200 baud)
+  \item Look for a line like: \texttt{MAC: AA:BB:CC:DD:EE:FF}
+  \item Record this MAC address (this is your \textbf{blimp board})
+  \item Repeat for the second ESP32 board (this is your \textbf{base station board})
+\end{enumerate}
+
+\subsection{Convert MAC to Hex Array Format}
+
+The firmware expects MAC addresses in hex array format. Convert colon-separated format to C++ array:
+
+\begin{verbatim}
+From:   AA:BB:CC:DD:EE:FF
+To:     {0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF}
+\end{verbatim}
+
+\section{Step 5: Update Firmware Configuration}
+
+\begin{enumerate}
+  \item Open \texttt{examples/blimp/blimp.ino} in Arduino IDE
+  \item Find line 60: \texttt{uint8_t baseStationAddress[] = ...}
+  \item Replace with your base station's MAC (in hex array format)
+  \item Open \texttt{examples/base\_station/base\_station.ino}
+  \item Find line 15: \texttt{uint8_t blimpAddress[] = ...}
+  \item Replace with your blimp board's MAC (in hex array format)
+  \item Save both files
+\end{enumerate}
+
+\section{Step 6: Flash the Blimp Firmware}
+
+\begin{enumerate}
+  \item Connect the ESP-FLY (blimp) board to your computer via USB
+  \item In Arduino IDE:
+  \begin{itemize}
+    \item Tools → Board: Select your ESP32 variant (e.g., ``ESP32-S3 Dev Module'')
+    \item Tools → Port: Select the COM port or /dev/tty.usbmodem device
+  \end{itemize}
+  \item Open \texttt{examples/blimp/blimp.ino}
+  \item Click \textbf{Upload} (or Sketch → Upload)
+  \item Wait for the upload to complete (you should see ``Leaving... Hard resetting via RTS pin'')
+\end{enumerate}
+
+\textit{Troubleshooting:} If upload fails:
+\begin{itemize}
+  \item Check that the correct board and port are selected
+  \item Try holding down the BOOT button while uploading
+  \item Ensure the USB cable supports data (not power-only)
+  \item Check that your board firmware is up to date
+\end{itemize}
+
+\section{Step 7: Flash the Base Station Firmware}
+
+\begin{enumerate}
+  \item Disconnect the blimp board
+  \item Connect the base station ESP32 board to your computer via USB
+  \item Repeat Step 6, but upload \texttt{examples/base\_station/base\_station.ino} instead
+\end{enumerate}
+
+\section{Step 8: Set Up Python Ground Control}
+
+\begin{enumerate}
+  \item Ensure Python 3.12 is installed on your system
+  \item Create a virtual environment:
+  \begin{verbatim}
+python3.12 -m venv venv
+source venv/bin/activate  # macOS/Linux
+venv\Scripts\activate     # Windows
+  \end{verbatim}
+  \item Install dependencies:
+  \begin{verbatim}
+pip install pyserial pygame
+  \end{verbatim}
+\end{enumerate}
+
+\section{Step 9: Configure Serial Port}
+
+\begin{enumerate}
+  \item Identify the serial port for your base station board:
+  \begin{itemize}
+    \item \textbf{macOS}: \texttt{ls /dev/tty.usb*} (e.g., /dev/tty.usbmodem14201)
+    \item \textbf{Windows}: Device Manager → Ports (e.g., COM9)
+    \item \textbf{Linux}: \texttt{ls /dev/ttyUSB*} (e.g., /dev/ttyUSB0)
+  \end{itemize}
+  \item Open \texttt{base\_station.py} in a text editor
+  \item Find line 13: \texttt{SERIAL\_PORT = ...}
+  \item Update with your serial port (e.g., \texttt{SERIAL\_PORT = "/dev/tty.usbmodem14201"})
+  \item Save the file
+\end{enumerate}
+
+\section{Step 10: Test Communications}
+
+\begin{enumerate}
+  \item Ensure both ESP32 boards are powered (via USB or battery)
+  \item Connect the base station board to your computer via USB
+  \item Activate the virtual environment and run the ground station:
+  \begin{verbatim}
+source venv/bin/activate
+python base_station.py
+  \end{verbatim}
+  \item You should see:
+  \begin{itemize}
+    \item A pygame window displaying keyboard controls
+    \item Terminal output showing telemetry data
+    \item Motor outputs, camera frame rate, IMU data, battery voltage, and link latency
+  \end{itemize}
+  \item If telemetry appears, communications are working!
+\end{enumerate}
+
+\section{Step 11: Camera Calibration}
+
+Color-based blob detection requires tuning LAB color-space thresholds to your arena lighting.
+
+\begin{enumerate}
+  \item Open \texttt{calibrate.ino} in Arduino IDE
+  \item Update the MAC addresses (same as above)
+  \item Upload to the blimp board
+  \item Run \texttt{calibrate.py} on your PC:
+  \begin{verbatim}
+python calibrate.py
+  \end{verbatim}
+  \item Point the camera at your target color (e.g., green or red)
+  \item Use keyboard controls to adjust L/A/B min/max thresholds
+  \item The camera overlay shows what pixels pass the current mask
+  \item Once satisfied, note the final L, A, B ranges
+  \item Update \texttt{src/Vision.h} line 93:
+  \begin{verbatim}
+static constexpr LabThreshold THRESHOLD_BLIMP = {L_min, L_max, A_min, A_max, B_min, B_max};
+  \end{verbatim}
+  \item Re-flash the main blimp firmware
+\end{enumerate}
+
+\chapter{Technical Details}
+
+\section{Motor Control \& PWM}
+
+Motors are controlled via PWM (Pulse Width Modulation) on GPIO pins 32, 33, 25, 26. Output values range from 0 to 255:
+\begin{itemize}
+  \item \textbf{0}: Motor off
+  \item \textbf{1--127}: Partial thrust (increase with value)
+  \item \textbf{128--255}: Full range (capped at MOTOR\_MAX = 255)
+\end{itemize}
+
+The firmware constrains all motor outputs to $[0, \text{MOTOR\_MAX}]$ to prevent over-current and ensure predictable behavior.
+
+\section{Failsafe Timeout}
+
+If the base station does not receive a fresh control packet within \textbf{1000 milliseconds}, the failsafe logic automatically sets all motor outputs to 0, cutting power. This prevents runaway behavior if the wireless link is lost.
+
+\section{Flight Modes}
+
+\subsection{Manual Mode (MODE\_MANUAL)}
+
+The operator directly commands motor outputs via keyboard or joystick:
+\begin{itemize}
+  \item \textbf{W}: Increase forward thrust (M1, M4 increase; M2, M3 decrease slightly)
+  \item \textbf{S}: Decrease forward thrust
+  \item \textbf{A}: Yaw left (M1, M3 decrease; M2, M4 increase)
+  \item \textbf{D}: Yaw right
+  \item \textbf{Q}: Pitch down (nose down; M1, M2 decrease; M3, M4 increase)
+  \item \textbf{E}: Pitch up
+  \item \textbf{Space}: Increase altitude (all motors increase equally)
+  \item \textbf{Ctrl}: Decrease altitude
+\end{itemize}
+
+\subsection{Autonomous Mode (MODE\_AUTONOMOUS)}
+
+The onboard state machine takes over:
+\begin{enumerate}
+  \item \textbf{SEARCHING}: Scan the image for target blobs meeting the area threshold
+  \item \textbf{TRACKING}: Lock onto the target blob; use proportional control to center it
+  \item \textbf{TURNING}: Execute a waypoint-based heading turn using gyro feedback
+  \item \textbf{RECOVERING}: If the target is lost or an error occurs, return to SEARCHING
+\end{enumerate}
+
+During autonomous mode, the blimp:
+\begin{itemize}
+  \item Reads camera frames at 10--15 Hz
+  \item Detects colored blobs using LAB thresholding
+  \item Computes yaw/pitch error (degrees from image center)
+  \item Applies proportional gains to correct heading and pitch
+  \item Uses IMU gyro data to damp rotational motion (prevents overshooting)
+  \item Monitors target size to trigger waypoint turns
+  \item Logs all decisions for post-flight analysis
+\end{itemize}
+
+\section{Vision System}
+
+\subsection{LAB Color Thresholding}
+
+The camera captures RGB frames, which are converted to LAB color space. LAB separation is more robust to lighting changes than RGB:
+\begin{itemize}
+  \item \textbf{L}: Lightness (0--255, where 0 is black, 255 is white)
+  \item \textbf{A}: Green--Red axis (0 is pure green, 127 is neutral, 255 is pure red)
+  \item \textbf{B}: Blue--Yellow axis (0 is pure blue, 127 is neutral, 255 is pure yellow)
+\end{itemize}
+
+The firmware defines threshold ranges (e.g., for green target):
+\begin{verbatim}
+L: [20, 60],   A: [10, 50],   B: [1, 30]
+\end{verbatim}
+
+Pixels outside these ranges are masked out; remaining pixels are flood-filled to find connected blobs.
+
+\subsection{Blob Detection}
+
+Detected blobs are characterized by:
+\begin{itemize}
+  \item \textbf{Bounding box}: (x, y, width, height)
+  \item \textbf{Center of mass}: (cx, cy)
+  \item \textbf{Pixel count}: Number of pixels in the blob
+\end{itemize}
+
+Blobs smaller than \texttt{AREA\_THRESHOLD} pixels are filtered out. The largest remaining blob is considered the target.
+
+\subsection{Proportional Tracking}
+
+Error is computed as the offset of the blob center from the image center:
+\begin{align}
+\text{yawError} &= (cx - \text{imageCenter}_x) / 100 \text{ degrees} \\
+\text{pitchError} &= (cy - \text{imageCenter}_y) / 100 \text{ degrees}
+\end{align}
+
+Motor outputs are corrected using proportional gains:
+\begin{align}
+\text{yawCorrection} &= \text{yawError} \times \text{YAW\_GAIN\_PER\_DEG} \\
+\text{pitchCorrection} &= \text{pitchError} \times \text{PITCH\_GAIN\_PER\_DEG}
+\end{align}
+
+The gains are tuned empirically and stored in \texttt{StateMachine.h}.
+
+\section{IMU \& Gyro Stabilization}
+
+The MPU6050 provides:
+\begin{itemize}
+  \item \textbf{Accelerometer}: Measures linear acceleration (x, y, z)
+  \item \textbf{Gyroscope}: Measures angular velocity (roll, pitch, yaw rates)
+\end{itemize}
+
+Gyro data is used for \textbf{rate damping}: if the blimp is spinning too fast, the control loop reduces motor commands to prevent overshoot. This prevents wild oscillations during manual flight.
+
+\section{Battery Monitoring}
+
+Battery voltage is sampled via ADC on GPIO 35. A voltage divider (high and low resistors) scales the battery voltage (3.0--4.2V for a 1S LiPo, 6.0--8.4V for 2S, etc.) to the ADC range (0--3.3V).
+
+The firmware monitors battery voltage and can:
+\begin{itemize}
+  \item Display low-battery warnings on the ground station
+  \item Trigger an alarm or graceful shutdown if voltage falls below a threshold
+  \item Log battery capacity for performance analysis
+\end{itemize}
+
+\chapter{LARC 2026 Competition Guide}
+
+\section{Event Details}
+
+\subsection{When \& Where}
+
+\begin{itemize}
+  \item \textbf{Dates}: November 4--6, 2026
+  \item \textbf{Location}: Universidad Militar Nueva Granada, Bogotá, Colombia
+  \item \textbf{Event Website}: \url{https://mecatronica.umng.edu.co/index.html/}
+\end{itemize}
+
+\subsection{Registration Deadlines}
+
+\begin{tabularx}{\textwidth}{|l|r|}
+\hline
+\textbf{Milestone} & \textbf{Deadline} \\
+\hline
+Team pre-registration & September 14, 2026 \\
+\hline
+Early registration & September 28, 2026 \\
+\hline
+Regular registration & October 5, 2026 \\
+\hline
+Team Description Paper & October 12, 2026 \\
+\hline
+Event & November 4--6, 2026 \\
+\hline
+\end{tabularx}
+
+\section{Official Rules}
+
+The LARC 2026 IAR rulebook defines:
+\begin{itemize}
+  \item \textbf{Vehicle constraints}: Mass limits, size limits, battery type restrictions
+  \item \textbf{Arena specifications}: Dimensions, lighting conditions, obstacle locations
+  \item \textbf{Task description}: Objectives, scoring logic, time limits
+  \item \textbf{Communication rules}: Whether inter-robot or off-board communication is permitted
+  \item \textbf{Safety requirements}: Failsafe mechanisms, operator control procedures
+  \item \textbf{Scoring}: Points for task completion, penalties for fouls or damage
+\end{itemize}
+
+\textbf{IMPORTANT:} The official rulebook is the authoritative source. This documentation may reference rules from previous editions. Before finalizing your design or strategy, confirm the 2026 IAR rulebook with the organizers.
+
+For the complete rulebook and official documentation, see \texttt{docs/images/IAR\_LARC2026.pdf}.
+
+\section{Team Description Paper}
+
+Each team must submit a \textbf{Team Description Paper (TDP)} by October 12, 2026. The TDP should include:
+
+\begin{itemize}
+  \item Team name, institution, and faculty adviser
+  \item Overview of your blimp design and key innovations
+  \item Hardware specifications (motors, battery, compute, sensors)
+  \item Firmware and autonomy architecture
+  \item Vision and perception pipeline
+  \item Multi-agent coordination strategy (if applicable)
+  \item Performance results from testing and previous competitions
+  \item Budget and resource constraints
+  \item References and acknowledgments
+\end{itemize}
+
+The TDP is typically 2--4 pages and is evaluated by the organizing committee.
+
+\section{Pre-Competition Checklist}
+
+### Mechanical
+
+\begin{itemize}
+  \item[$\square$] Envelope is intact; no leaks detected over 24 hours
+  \item[$\square$] Helium volume and buoyancy are documented
+  \item[$\square$] Center of mass is within acceptable range
+  \item[$\square$] Frame is structurally sound; no cracks or loose fasteners
+  \item[$\square$] Propellers are balanced and secure
+  \item[$\square$] Motors spin freely in both directions
+\end{itemize}
+
+### Electrical
+
+\begin{itemize}
+  \item[$\square$] Battery is fully charged and tested for capacity
+  \item[$\square$] All solder joints are clean and tested for continuity
+  \item[$\square$] Motor ESCs are calibrated and respond correctly
+  \item[$\square$] Camera and IMU are seated correctly and powered
+  \item[$\square$] USB connectors and serial communication are working
+  \item[$\square$] Voltage divider for battery monitoring is calibrated
+\end{itemize}
+
+### Firmware
+
+\begin{itemize}
+  \item[$\square$] Both boards are flashed with current firmware
+  \item[$\square$] MAC addresses are correctly configured
+  \item[$\square$] ESP-NOW communication is established and stable
+  \item[$\square$] Serial communication with ground station is working
+  \item[$\square$] Camera calibration has been completed for the venue lighting
+  \item[$\square$] Motor outputs are responsive to control inputs
+  \item[$\square$] Autonomous state machine transitions work correctly
+  \item[$\square$] Failsafe timeout is functioning (motors cut off after 1 second no signal)
+\end{itemize}
+
+### Testing
+
+\begin{itemize}
+  \item[$\square$] Manual flight test in a safe location (no people nearby)
+  \item[$\square$] Autonomous tracking test with target marker
+  \item[$\square$] Battery consumption test; measure flight time
+  \item[$\square$] Signal range test; verify range adequate for arena
+  \item[$\square$] Emergency shutdown test; verify failsafe works
+\end{itemize}
+
+\section{Day-of-Competition Procedures}
+
+\subsection{Before Your Match}
+
+\begin{enumerate}
+  \item Inspect the blimp for damage from transport
+  \item Re-check helium pressure and buoyancy
+  \item Power on the board and verify LED status
+  \item Connect to ground station and check telemetry
+  \item Recalibrate camera color thresholds in the arena lighting (if time permits)
+  \item Brief your team on the task and strategy
+  \item Place the blimp in the designated start area
+\end{enumerate}
+
+\subsection{During Your Match}
+
+\begin{enumerate}
+  \item Start the ground station software
+  \item Wait for the match start signal
+  \item Fly your blimp according to the competition rules
+  \item Monitor telemetry and be ready to take manual control if needed
+  \item Follow the referee's instructions for timeout, fouls, or safety issues
+\end{enumerate}
+
+\subsection{After Your Match}
+
+\begin{enumerate}
+  \item Land the blimp in the safe zone
+  \item Power down immediately
+  \item Inspect for damage
+  \item Save flight logs for analysis
+  \item Debrief with your team on what worked and what didn't
+  \item Plan improvements for the next match
+\end{enumerate}
+
+\chapter{Troubleshooting}
+
+\section{Communication Issues}
+
+\subsection{Problem: No telemetry appears on ground station}
+
+\begin{itemize}
+  \item \textbf{Check 1}: Verify both boards are powered
+  \item \textbf{Check 2}: Confirm MAC addresses are correctly configured in firmware
+  \item \textbf{Check 3}: Re-check serial port in \texttt{base\_station.py}
+  \item \textbf{Check 4}: Try unplugging and re-plugging the USB cable
+  \item \textbf{Check 5}: Open Serial Monitor (Arduino IDE) to see raw output from base station
+  \item \textbf{Fix}: If Serial Monitor shows data, the issue is in \texttt{base\_station.py}; check Python error messages
+\end{itemize}
+
+\subsection{Problem: Motors don't respond to keyboard input}
+
+\begin{itemize}
+  \item \textbf{Check 1}: Verify the blimp board is powered and the LED is on
+  \item \textbf{Check 2}: Confirm ESP-NOW communication is working (see above)
+  \item \textbf{Check 3}: Check the motor GPIO pins (32, 33, 25, 26) are configured correctly
+  \item \textbf{Fix}: Upload the firmware again; use verbose output to check for errors
+\end{itemize}
+
+\section{Camera Issues}
+
+\subsection{Problem: Camera frame rate is very low (< 5 FPS)}
+
+\begin{itemize}
+  \item \textbf{Cause 1}: Camera clock (XCLK) is not running
+  \item \textbf{Cause 2}: Camera resolution is too high; try lowering to 320×240
+  \item \textbf{Cause 3}: I2C bandwidth is saturated (IMU or other sensor interference)
+  \item \textbf{Fix}: Check camera GPIO connections; verify XCLK frequency in firmware
+\end{itemize}
+
+\subsection{Problem: Blob detection is missing the target}
+
+\begin{itemize}
+  \item \textbf{Cause}: LAB thresholds are not tuned to the target color in the current lighting
+  \item \textbf{Fix}: Run \texttt{calibrate.py} again and re-tune thresholds in the arena lighting
+\end{itemize}
+
+\section{Power Issues}
+
+\subsection{Problem: Motors stop working after a few seconds}
+
+\begin{itemize}
+  \item \textbf{Cause 1}: Battery voltage is too low
+  \item \textbf{Cause 2}: ESCs are cutting out due to low voltage
+  \item \textbf{Fix}: Fully charge the battery and check cell balance with a multi-meter
+\end{itemize}
+
+\section{Performance Issues}
+
+\subsection{Problem: Blimp drifts or is hard to control}
+
+\begin{itemize}
+  \item \textbf{Cause 1}: Buoyancy is not neutral; blimp sinks or rises
+  \item \textbf{Cause 2}: Center of mass is off-center; causing pitch/roll
+  \item \textbf{Cause 3}: Propeller is unbalanced or bent
+  \item \textbf{Fix}: Recalibrate buoyancy by adding/removing ballast; re-balance propellers
+\end{itemize}
+
+\chapter{Appendix: Firmware Reference}
+
+\section{Key Header Files}
+
+\subsection{Motor.h}
+
+Defines the motor output data structure and utilities for motor control.
+
+\subsection{Vision.h}
+
+Defines camera configuration, LAB threshold parameters, blob detection structures, and vision-based tracking utilities.
+
+\subsection{IMU.h}
+
+Defines IMU data structures and I2C communication with the MPU6050.
+
+\subsection{StateMachine.h}
+
+Defines the autonomous state machine, including:
+\begin{itemize}
+  \item State constants (STATE\_MANUAL, STATE\_TRACKING, STATE\_TURNING, STATE\_SEARCHING)
+  \item Tuning parameters (gains, thresholds, timeouts)
+  \item Waypoint list and turn logic
+\end{itemize}
+
+\section{Tuning Parameters}
+
+All tuning parameters are located in \texttt{StateMachine.h} within the \texttt{StateMachineConfig} namespace:
+
+\begin{itemize}
+  \item \textbf{DEFAULT\_FORWARD\_POWER}: Base thrust while tracking or searching
+  \item \textbf{YAW\_GAIN\_PER\_DEG}: Motor power adjustment per degree of yaw error
+  \item \textbf{PITCH\_GAIN\_PER\_DEG}: Motor power adjustment per degree of pitch error
+  \item \textbf{TURNING\_AREA}: Bounding box size threshold to trigger waypoint turn
+  \item \textbf{STRAIGHT\_KD, TURN\_KD}: Gyro damping gains for rate control
+  \item \textbf{TURN\_KP}: Proportional gain for heading error during waypoint turns
+  \item \textbf{WAYPOINT\_LIST}: Array of heading changes (radians) at each waypoint
+\end{itemize}
+
+These parameters are empirically tuned and should be adjusted based on flight testing.
+
+\chapter{Conclusion}
+
+The ESP-FLY Blimp represents a complete end-to-end autonomous robotic system. Success in LARC IAR requires careful integration of mechanical design, electrical systems, firmware, computer vision, and autonomous decision-making.
+
+This documentation provides the technical foundation. Ongoing improvements come from:
+\begin{itemize}
+  \item \textbf{Flight testing}: Iterative refinement of tuning parameters
+  \item \textbf{Post-flight analysis}: Logging and reviewing telemetry data
+  \item \textbf{Collaboration}: Sharing insights and code across team members and years
+  \item \textbf{Competition feedback}: Learning from live matches and other teams' approaches
+\end{itemize}
+
+Good luck at LARC 2026! 🚁
+
+\end{document}

@@ -27,8 +27,20 @@ LARC is organized as part of the annual LARS/LARC event, which combines robotics
 
 For IAR, teams are expected to design, build, program, test, and operate their own autonomous airship platforms. The competition evaluates whether a team can turn a lightweight aerial platform into a **dependable robotic system** capable of sensing, planning, controlling itself, and interacting with a structured but realistic competition environment.
 
-![Lehigh Aerial Swarms Club](docs/images/blimp-assembly.png)
-*A member of Lehigh's Aerial Swarms Club holds one of the team's autonomous blimps. The frame supports the camera, IMU, motors, battery, and wireless communication hardware.*
+#### Competition Environment
+
+![LARC Competition Arena](docs/images/dtr-arena.png)
+*Lehigh's Aerial Swarms competing in a live arena environment. Multiple autonomous blimps navigate, locate targets, and execute coordination strategies in a dynamic, adversarial setting.*
+
+#### The ESP-FLY Blimp Platform
+
+![ESP-FLY Blimp Assembly](docs/images/blimp-assembly.png)
+*A compact autonomous blimp platform with integrated camera, IMU, four-motor control, wireless communication, and onboard compute. Every component is optimized for minimal mass and maximum control authority.*
+
+#### LARC 2026 Competition Guide
+
+![LARC 2026 Official Documentation](docs/images/larc-guide.png)
+*Reference documentation for the LARC 2026 International Airship Racing category, including official rules, arena specifications, and competition procedures. Full details available in `docs/images/IAR_LARC2026.pdf`.*
 
 ### The Autonomous Flight Challenge
 
@@ -80,6 +92,11 @@ Primary project goals include:
 | Regular registration deadline | October 5, 2026 |
 | Team Description Paper deadline | October 12, 2026 |
 | **LARC 2026 event** | **November 4–6, 2026** |
+| Venue | Universidad Militar Nueva Granada, Bogotá, Colombia |
+
+**Official LARC 2026 Documentation:**
+- 📋 [Full IAR Rulebook & Competition Guide](docs/images/IAR_LARC2026.pdf) — Complete official rules, arena specifications, task descriptions, and team requirements
+- 🔗 [LARC/LARS Official Website](https://mecatronica.umng.edu.co/index.html/) — Event registration, updates, and organizer contact information
 
 ---
 
