@@ -123,10 +123,7 @@ def init_keyboard_window():
     screen = pygame.display.set_mode((1500, 100))
     pygame.display.set_caption("Base Station Controls (click here for keyboard focus)")
     pygame.key.set_repeat(0)  # disabled: we want press edges, not OS key-repeat
-    try:
-        status_font = pygame.font.SysFont("consolas,couriernew,monospace", 16)
-    except (NotImplementedError, RuntimeError):
-        status_font = pygame.font.Font(None, 16)
+    status_font = pygame.font.SysFont("consolas,couriernew,monospace", 16)
     return screen
 
 
