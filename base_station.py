@@ -10,7 +10,7 @@ import serial
 if sys.platform == "win32":
     os.system("")
 
-SERIAL_PORT = "COM9"  # Adjust for your OS ('/dev/ttyUSB0' or '/dev/ttyACM0')
+SERIAL_PORT = "/dev/cu.usbmodem1401"
 BAUD_RATE = 115200
 
 FLIGHT_LOG_PATH = "flight.log"  # wiped at the start of each run, then appended to
@@ -123,7 +123,10 @@ def init_keyboard_window():
     screen = pygame.display.set_mode((1500, 100))
     pygame.display.set_caption("Base Station Controls (click here for keyboard focus)")
     pygame.key.set_repeat(0)  # disabled: we want press edges, not OS key-repeat
-    status_font = pygame.font.SysFont("consolas,couriernew,monospace", 16)
+    try:
+        status_font = pygame.font.SysFont("consolas,couriernew,monospace", 16)
+    except (NotImplementedError, RuntimeError):
+        status_font = pygame.font.Font(None, 16)
     return screen
 
 
