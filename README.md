@@ -325,6 +325,18 @@ graph TD
 | **USB Cable** | 1 | PC connectivity | Micro-USB or USB-C, depending on base station board |
 | **Propellers** | 4 | Thrust generation | Plastic props, CCW and CW matched pairs |
 
+### Frame Design
+
+![ESP-FLY Frame 3D Design](docs/images/frame-3d-design.png)
+*3D CAD rendering of the ESP-FLY blimp frame structure showing motor placement (M1–M4), board mounting, camera orientation, battery storage, and overall geometry. All components are optimized for minimal mass while maintaining structural rigidity.*
+
+The frame is designed to:
+- Mount the ESP-FLY board, IMU, and camera at the center of mass
+- Position all four motors for balanced thrust distribution
+- Minimize airflow disruption from the structure
+- Allow quick battery and sensor access for field repairs
+- Distribute mass to achieve neutral or near-neutral buoyancy with helium
+
 ### Motor Configuration
 
 The four motors (M1–M4) are arranged in a **diamond configuration** (front-left, front-right, rear-left, rear-right) to provide three degrees of freedom:

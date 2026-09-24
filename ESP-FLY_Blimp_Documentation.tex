@@ -224,6 +224,22 @@ USB-to-Serial Adapter & For ground station connection (FTDI or CH340) & 1 \\
 \hline
 \end{tabularx}
 
+\section{Frame Design}
+
+The ESP-FLY blimp frame is engineered to:
+
+\begin{itemize}
+  \item Mount the ESP-FLY board, IMU, and camera at the vehicle center of mass
+  \item Position all four motors (M1--M4) for balanced thrust distribution
+  \item Minimize airflow disruption from the structure
+  \item Allow rapid battery and sensor access for field repairs and calibration
+  \item Distribute mass to achieve neutral or near-neutral buoyancy when combined with helium envelope
+\end{itemize}
+
+The frame structure is typically 3D-printed from PLA or carbon-fiber composite, designed to balance structural rigidity against minimal mass. All fasteners, wiring, and adhesives are selected to reduce weight while maintaining reliability.
+
+\textit{Note:} A CAD rendering of the frame design is included in the project documentation. For detailed fabrication notes, see the \texttt{hardware/} directory in the repository.
+
 \section{Motor Configuration}
 
 Four motors are arranged in a quad layout for yaw, pitch, and altitude control:
