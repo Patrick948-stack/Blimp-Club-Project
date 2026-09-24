@@ -6,6 +6,72 @@ A wireless, vision-guided autonomous blimp built on two ESP32 microcontroller bo
 
 ---
 
+## 🎮 Defend the Republic (DTR) Competition
+
+This repository contains the hardware, firmware, autonomy stack, and documentation for Lehigh's autonomous robotic blimps competing in **Defend the Republic (DTR)**. DTR is a national, Office of Naval Research–sponsored robotics competition in which university teams deploy swarms of helium-lifted, lighter-than-air (LTA) robots in a head-to-head autonomous aerial game.
+
+The competition is much more than a game: it is a field test for **rapid vehicle design, onboard perception, edge computation, multi-agent coordination, swarm autonomy, and robust operation in a changing physical environment**. The skills developed through DTR are relevant to real-world applications such as disaster response, reconnaissance and surveillance, and delivery of supplies where long endurance and low-speed aerial operation are valuable.
+
+### Competition Overview
+
+DTR is a **force-on-force** competition between two university teams (typically identified by color, e.g., Red versus Blue). Each team operates a fleet of autonomous blimps in a shared indoor arena. The primary objective is to:
+
+1. Collect floating game balls
+2. Detect suspended aerial goals (circular, square, and triangular shapes with distinct colors)
+3. Score balls through the correct goals autonomously
+4. Prevent the opposing team from scoring
+
+A standard match lasts **60 minutes**, divided into two 30-minute halves. Teams program and prepare their vehicles before the match; once gameplay begins, the blimps are expected to perform most task execution autonomously. Teams may deploy multiple vehicles and may choose **homogeneous fleets** (many copies of a common design) or **heterogeneous fleets** with specialized roles (attackers, defenders, scouts, interceptors, transport agents).
+
+![DTR Arena with Aerial Swarms](docs/images/dtr-arena.png)
+*Lehigh's Aerial Swarms Club units compete in the DTR arena with multiple coordinated blimps, suspended goals, and floating game balls.*
+
+![ESP-FLY Blimp Close-Up](docs/images/blimp-assembly.png)
+*A member of Lehigh's Aerial Swarms Club holds one of the team's autonomous blimps. The frame supports the camera, IMU, motors, battery, and wireless communication hardware.*
+
+### What a DTR-Ready Blimp Must Do
+
+At the gameplay level, a scoring blimp must:
+
+1. Navigate safely and controllably in 3D indoor space for an entire 30-minute half
+2. Detect a valid game ball using onboard sensing (computer vision)
+3. Approach the ball while compensating for drift, limited thrust, and environmental changes
+4. Capture or secure the ball using an onboard mechanism
+5. Detect the correct suspended goal
+6. Align with and approach the goal autonomously
+7. Release, push, or shoot the ball through the goal
+8. Recover from failure states (losing visual contact, missing a capture, drifting, encountering opponents)
+
+### Lehigh's Participation
+
+Lehigh's DTR effort is organized around **SwarmsLab**, led by **Professor David Saldaña**, and includes participation from undergraduate and graduate students across engineering disciplines. The team has competed in multiple DTR tournaments and won **first place at the November 2024 Indiana University competition**. Lehigh also hosted the DTR event at its Mountaintop Campus in November 2023.
+
+The competition provides a shared environment for research and student development in:
+- Autonomous aerial robotics
+- Multi-agent and swarm systems
+- Embedded and edge AI
+- Computer vision and object detection
+- Mechanical and lightweight structural design
+- Controls and estimation
+- Human-supervised autonomy
+- Rapid prototyping and field deployment
+
+### Why This Repository Matters
+
+The purpose of this repository is to make the blimp **reproducible, testable, repairable, and improvable** across competition cycles. A DTR-ready system must not only complete a single autonomous scoring run, but do so **repeatedly under changing lighting, imperfect buoyancy, opponent interference, time pressure, and the practical constraints of a live tournament**.
+
+Key design priorities include:
+- Reduce vehicle mass while preserving strength, controllability, and serviceability
+- Improve neutral buoyancy, trim, center-of-mass placement, and aerodynamic stability
+- Improve propulsion authority, yaw response, altitude control, and energy efficiency
+- Improve camera calibration, object detection, and robust blob tracking
+- Improve ball capture, retention, and scoring reliability
+- Improve autonomous state transitions, target selection, and failure recovery
+- Improve coordination among multiple blimps (task allocation, deconfliction)
+- Improve setup workflows: inflation, leak checks, balancing, calibration, and pre-match validation
+
+---
+
 ## ⚡ Quick Start (5 Minutes)
 
 **TL;DR:** If you have two ESP32 boards, a camera, IMU, motors, and a battery, follow this bare-minimum checklist:
@@ -31,6 +97,7 @@ A wireless, vision-guided autonomous blimp built on two ESP32 microcontroller bo
 
 ## Table of Contents
 
+- [🎮 Defend the Republic (DTR) Competition](#-defend-the-republic-dtr-competition)
 - [⚡ Quick Start](#-quick-start-5-minutes)
 - [Project Overview](#project-overview)
 - [System Architecture](#system-architecture)
