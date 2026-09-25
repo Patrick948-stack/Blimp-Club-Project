@@ -10,9 +10,9 @@ A wireless, vision-guided autonomous blimp built on two ESP32 microcontroller bo
 
 ### Purpose
 
-This repository contains the hardware, firmware, autonomy stack, and documentation for Lehigh's autonomous robotic blimp competing in the **International Airship Racing (IAR)** category of the **Latin American Robotics Competition (LARC) 2026** (November 4–6, Bogotá, Colombia).
+This repository contains the hardware, firmware, autonomy stack, and documentation for Lehigh's autonomous robotic blimp. For competition context and participation details, see [COMPETITION.md](docs/COMPETITION.md).
 
-The IAR category challenges teams to build and operate autonomous lighter-than-air (LTA) robotic systems in constrained indoor environments, emphasizing reliable autonomy under severe practical constraints: limited payload, limited sensing and actuation, difficult vehicle dynamics, and the need for repeatable performance during live competition.
+The system addresses the unique challenges of lighter-than-air (LTA) robotics: limited payload, constrained sensing and actuation, difficult vehicle dynamics, and the need for repeatable performance under real-world conditions.
 
 ### Key Features
 
@@ -26,43 +26,13 @@ The IAR category challenges teams to build and operate autonomous lighter-than-a
 
 ### What This Solves
 
-A robotic blimp differs fundamentally from ground robots and multirotor drones. It is buoyant, slow-moving, easily affected by air currents, and limited by extreme mass constraints. Every component—frame, motors, batteries, sensors—must be justified by its effect on lift, stability, power consumption, and mission reliability. This project provides:
+A robotic blimp differs fundamentally from ground robots and multirotor drones. It is buoyant, slow-moving, easily affected by air currents, and limited by extreme mass constraints. Every component must be justified by its effect on lift, stability, power consumption, and mission reliability. This project provides:
 
 - An integrated end-to-end system (hardware, firmware, autonomy, ground control)
 - Proven wireless protocol for low-latency control
 - Vision-based autonomous behavior suitable for competition
 - Extensible architecture for sensor and algorithmic improvements
 - Complete documentation for reproduction and iteration
-
----
-
-## Competition Context
-
-### LARC 2026 International Airship Racing
-
-**Event Details**
-- **Dates:** November 4–6, 2026
-- **Location:** Universidad Militar Nueva Granada, Bogotá, Colombia
-- **Organizers:** [mecatronica.umng.edu.co](https://mecatronica.umng.edu.co/index.html/)
-
-**Key Registration Deadlines**
-
-| Milestone | Date |
-|-----------|------|
-| Team pre-registration | September 14, 2026 |
-| Early registration | September 28, 2026 |
-| Regular registration | October 5, 2026 |
-| Team Description Paper | October 12, 2026 |
-| Competition begins | November 4, 2026 |
-
-**Official Documentation**
-
-- [Full IAR Rulebook & Competition Guide](docs/images/IAR_LARC2026.pdf) — Official rules, arena specifications, task descriptions
-- [LARC/LARS Official Website](https://mecatronica.umng.edu.co/index.html/) — Registration and event updates
-
-### Historical Context
-
-The Lehigh blimp team previously participated in **Defend the Republic (DTR)**, an autonomous-blimp competition. DTR experience informs this project's work in ball capture, visual perception, fleet coordination, and autonomous aerial gameplay. However, the **active target for this repository is LARC International Airship Racing**—implementation decisions should validate against current IAR rules, not DTR requirements.
 
 ---
 
@@ -425,7 +395,7 @@ python blimp_dashboard.py flight.log
 
 ```
 ESP-FLY-BLIMP-WITH-CAM/
-├── README.md                       # This file
+├── README.md                       # Technical setup and codebase documentation
 ├── library.properties              # Arduino library metadata
 │
 ├── src/                            # Firmware library (Arduino)
@@ -452,13 +422,14 @@ ESP-FLY-BLIMP-WITH-CAM/
 ├── blimp_dashboard.py              # Post-flight analysis tool
 ├── flight.log                      # Generated at runtime
 │
-└── docs/                           # Documentation & images
+└── docs/                           # Documentation & resources
+    ├── COMPETITION.md              # Competition details and guidelines
     └── images/
-        ├── dtr-arena.png           # Competition environment
-        ├── blimp-assembly.png      # Assembled platform
-        ├── frame-3d-design.png     # 3D frame rendering
-        ├── larc-guide.png          # Competition reference
-        └── IAR_LARC2026.pdf        # Official rulebook
+        ├── blimp-assembly.png      # Example blimp assembly
+        ├── frame-3d-design.png     # 3D frame CAD rendering
+        ├── IMG_7263.HEIC           # Project photos
+        ├── IMG_7264.HEIC
+        └── IAR_LARC2026.pdf        # Official LARC IAR rulebook
 ```
 
 ### Key Components
@@ -826,5 +797,5 @@ Open an issue on GitHub or contact the project maintainers. See CONTRIBUTING.md 
 
 ---
 
-**Last updated:** 2025-09-24  
+**Last updated:** 2026-09-25  
 **Status:** Active Development
