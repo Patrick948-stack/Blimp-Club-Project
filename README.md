@@ -24,6 +24,11 @@ The system addresses the unique challenges of lighter-than-air (LTA) robotics: l
 - **Failsafe timeout** — Automatic motor shutdown (1 second) if wireless link is lost
 - **Real-time telemetry** — Live ground control with motor outputs, sensor data, battery voltage, and flight state
 
+### System Overview
+
+![Assembled Blimp System](docs/images/blimp-assembly.png)
+*Autonomous blimp platform showing complete assembly with balloon, frame, motors, and flight control board.*
+
 ### What This Solves
 
 A robotic blimp differs fundamentally from ground robots and multirotor drones. It is buoyant, slow-moving, easily affected by air currents, and limited by extreme mass constraints. Every component must be justified by its effect on lift, stability, power consumption, and mission reliability. This project provides:
@@ -85,6 +90,13 @@ Layer 3: Blimp ESP32 (In Flight)
 ---
 
 ## Hardware
+
+### Components Overview
+
+The ESP-FLY blimp integrates the following key components:
+
+![Frame 3D Design](docs/images/frame-3d-design.png)
+*3D-printed PLA frame housing designed for minimal mass and optimal component placement.*
 
 ### Bill of Materials
 
@@ -425,7 +437,7 @@ ESP-FLY-BLIMP-WITH-CAM/
 └── docs/                           # Documentation & resources
     ├── COMPETITION.md              # Competition details and guidelines
     └── images/
-        ├── blimp-assembly.png      # Example blimp assembly
+        ├── blimp-assembly.png      # Assembled blimp system
         ├── frame-3d-design.png     # 3D frame CAD rendering
         ├── IMG_7263.HEIC           # Project photos
         ├── IMG_7264.HEIC
