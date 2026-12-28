@@ -11,14 +11,20 @@
 <a href="#what-is-not-proven-yet"><img alt="Status: simulated, not flown" src="https://img.shields.io/badge/STATUS-SIMULATED,_NOT_FLOWN-6d7583?style=for-the-badge&labelColor=1b2740"></a>
 </p>
 
-A small robot hangs under a helium envelope, looks for a balloon with its camera, and flies into it. I redesigned the frame, then found out why the code kept missing.
+Imagine [a race](docs/COMPETITION.md) where nobody holds a controller. Balloons float on strings, and each blimp has to find them with its own camera and bump into them, one after another.
+
+This is one of those blimps. I redesigned its frame, then worked out why its code kept missing.
 
 > [!NOTE]
 > **This is my personal learning project, not an official club release.** It builds on original code and hardware from Lehigh's Swarm Robotics Club, which I cloned with the club leader's permission. The club has not adopted any of my changes. I am doing it for fun, and to learn 3D modeling, strength analysis, flight simulation and drone control.
 
+## Meet the blimp
+
+<img src="docs/readme-assets/size.svg" width="100%" alt="The blimp drawn to scale next to a phone and an egg. The silver helium envelope is 62 cm long and holds up a small robot. Everything but the helium weighs about 60 grams, roughly one large egg.">
+
 ## Spin it
 
-Drag to turn it. Scroll to zoom. This is Rev D, my latest version.
+This is the robot that hangs underneath. **Drag to turn it, scroll to zoom.**
 
 <!-- The numbers in the next block are the 3D model. Scroll past them to keep editing. -->
 
@@ -34,9 +40,17 @@ endsolid Gondola
 
 <a href="hardware/README.md"><img src="docs/readme-assets/exploded.webp" width="100%" alt="Exploded view of the gondola: foam pads, saddle, motion sensor, ESP32-S3 flight controller, frame, front and rear motors, camera and battery"></a>
 
+## How it flies
+
+The blimp repeats four steps, all on its own. A person with a laptop can take over at any time.
+
+<img src="docs/readme-assets/steps.svg" width="100%" alt="Four steps. 1: search for a balloon. 2: track it by steering to keep it centered. 3: commit, which is my fix: when it looks big, keep going for 2 more seconds. 4: turn to face the next balloon.">
+
+Step 1 is still the weak spot. Today it just flies straight ahead and hopes ([#3](https://github.com/Patrick948-stack/Blimp-Club-Project/issues/3)).
+
 ## Four frames
 
-Each one fixed what the last one got wrong. **Select a frame to spin it.**
+The frame holds everything together, and its rings guard the sides of the propellers. *Rev* is short for revision, and each one fixed what the last one got wrong. **Select a frame to spin it.**
 
 <table>
 <tr>
@@ -86,7 +100,15 @@ The same push on Rev C and Rev D, with the movement drawn 30 times larger. A ben
 
 ## Why it kept missing
 
-One motor lifts and one pushes down. The second could never run, because `fabs()` threw away the minus sign:
+When a balloon is below the blimp, it should go down. The old code only knew how to go up.
+
+<img src="docs/readme-assets/bug.svg" width="100%" alt="The camera sees the balloon below center. The old code always pushes up and sails over it. My fix pushes down when it should and lines up.">
+
+<details>
+<summary><b>Show me the code</b></summary>
+<br>
+
+`m2` lifts and `m3` pushes down. `fabs()` had already thrown away the minus sign, so `m3` could never run.
 
 ```diff
 - out.m2 = max(0, DEFAULT_UPWARD_POWER + correction);
@@ -96,7 +118,9 @@ One motor lifts and one pushes down. The second could never run, because `fabs()
 + out.m3 = max(0, -vertical);
 ```
 
-**Fixing it changed nothing.** So I added the other changes one at a time. The code was also turning away 0.6 to 0.9 m too early.
+</details>
+
+**Then came the surprise: fixing that changed nothing.** It still missed every time. So I added my other changes one by one, and found the bigger problem. The blimp was turning toward the next balloon just *before* it reached this one.
 
 <p>
 <picture>
@@ -107,7 +131,7 @@ One motor lifts and one pushes down. The second could never run, because `fabs()
 
 ## Try to beat it
 
-**Pick one.** Each opens a replay from the simulator.
+My fix works in the simulator, a virtual room with real physics. So what does it take to make it miss? **Pick one to watch.**
 
 <details>
 <summary><b>Raise the balloon</b></summary>
@@ -149,7 +173,7 @@ One motor lifts and one pushes down. The second could never run, because `fabs()
 
 </details>
 
-**What still beats it:** more than about 2 g of extra lift ([#5](https://github.com/Patrick948-stack/Blimp-Club-Project/issues/5)), and a full course. No recorded run has finished one ([#6](https://github.com/Patrick948-stack/Blimp-Club-Project/issues/6)).
+**What still beats it:** a little too much helium. More than about 2 g of extra lift, about what a penny weighs, and it misses ([#5](https://github.com/Patrick948-stack/Blimp-Club-Project/issues/5)). It also can't finish a full course of balloons yet ([#6](https://github.com/Patrick948-stack/Blimp-Club-Project/issues/6)).
 
 <details>
 <summary><b>How I checked the test itself</b></summary>
@@ -187,27 +211,9 @@ More experiments to try: [simulator guide](sim/README.md).
 
 </details>
 
-## How it decides
-
-```mermaid
-flowchart TB
-    S["<b>Search</b><br>No balloon in view"] -->|"balloon in view"| T["<b>Track</b><br>Steer toward it"]
-    T -->|"balloon lost"| S
-    T -->|"balloon looks big"| C["<b>Commit</b><br>Keep going for 2 more seconds"]
-    C -->|"then"| U["<b>Turn</b><br>Face the next balloon"]
-    U --> S
-    classDef step fill:#1b2740,stroke:#7f93b8,stroke-width:1.5px,color:#f3f5f8
-    classDef fix fill:#e8483c,stroke:#ff8a80,stroke-width:1.5px,color:#ffffff
-    class S,T,U step
-    class C fix
-    linkStyle default stroke:#8b949e,stroke-width:2px
-```
-
-The red step is my fix. All of this runs on the blimp, and a laptop can take over at any time. *Search* is still the weak spot: today the blimp just keeps flying forward ([#3](https://github.com/Patrick948-stack/Blimp-Club-Project/issues/3)).
-
 ## What is not proven yet
 
-Every number here comes from a computer. Rev D has not been printed or flown. My [scorecard](hardware/rev-d/verification/SCORECARD.csv) holds back 42 of 100 points until real parts are tested.
+Everything here happened on a computer. Rev D has not been printed or flown. So I grade the project out of 100 and [hold back 42 points](hardware/rev-d/verification/SCORECARD.csv) until real parts pass real tests.
 
 <p>
 <picture>
@@ -216,13 +222,16 @@ Every number here comes from a computer. Rev D has not been printed or flown. My
 </picture>
 </p>
 
-## Keep exploring
+## Your turn
 
-- **[18 open problems](https://github.com/Patrick948-stack/Blimp-Club-Project/issues)**, each with evidence, steps and what a good solution looks like. New here? Try a [good first issue](https://github.com/Patrick948-stack/Blimp-Club-Project/issues?q=is%3Aopen+label%3A%22good+first+issue%22).
-- **[14 one-hour practices](docs/PRACTICES.md)**, from beam theory to breaking the simulator.
-- **[Interactive page](docs/index.html)**: take the frame apart and bend it. Select **Download raw file**, then open it.
-- **[Engineering report](hardware/rev-d/Engineering_Report.md)**, with every result and its limits.
-- **[All guides](docs/README.md)** and [how to contribute](CONTRIBUTING.md).
+| If you want to | Start here |
+|---|---|
+| **Just play** | [Spin it taken apart](hardware/README.md), or download the [interactive page](docs/index.html) and bend the frame yourself |
+| **Learn something** | [14 one-hour practices](docs/PRACTICES.md). No experience needed, and all the software is free. |
+| **Help out** | A [good first issue](https://github.com/Patrick948-stack/Blimp-Club-Project/issues?q=is%3Aopen+label%3A%22good+first+issue%22). Each one explains the problem, the steps and what done looks like. |
+| **Check my work** | The [engineering report](hardware/rev-d/Engineering_Report.md) and the [simulator](sim/README.md) |
+
+Everything else is in the [guides](docs/README.md).
 
 ## Contributor
 

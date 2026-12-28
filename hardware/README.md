@@ -16,7 +16,7 @@ This is a light copy for viewing. Wires, screws and straps are left out. To prin
 
 ## What to print
 
-**Print the fit coupon first.** It takes about 21 minutes and tells you whether real nuts and motors fit ([#9](https://github.com/Patrick948-stack/Blimp-Club-Project/issues/9)).
+**Print the fit coupon first.** It is a small test piece that takes about 21 minutes and shows whether real nuts and motors fit ([#9](https://github.com/Patrick948-stack/Blimp-Club-Project/issues/9)).
 
 | Order | Part | File | Time |
 |:---:|---|---|---:|

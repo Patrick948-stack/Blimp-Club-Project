@@ -12,13 +12,17 @@ facet normal 0 0 1 outer loop vertex -35.9 -41.2 0.9 vertex -39.2 -40.7 0.9 vert
 endsolid RevC
 ```
 
-I moved the aft motor bank 3 mm forward, added two ribs to stiffen its load path, widened the clearances around the propellers, and replaced the saddle pins with removable screw hardware.
+The rear of Rev B bent too much, and its propellers had very little room. So I added two ribs at the rear, moved the rear motors 3 mm forward, gave the propellers more space, and swapped the saddle's pins for screws you can undo.
 
 | Measure | Rev B | Rev C |
 |---|---:|---:|
-| Rear mount movement under a simulated 0.245 N upward load | 0.592 mm | **0.164 mm** |
-| Minimum nominal rotor-to-frame clearance in CAD | 1.00 mm | **1.45 mm** |
-| Printed frame and saddle, CAD estimate | 12.76 g | **12.63 g** |
+| How far the rear bends under full motor push, simulated | 0.592 mm | **0.164 mm** |
+| Smallest gap between a propeller and the frame | 1.00 mm | **1.45 mm** |
+| Printed weight, from CAD | 12.76 g | **12.63 g** |
+
+<details>
+<summary><b>Detailed results and test files</b></summary>
+<br>
 
 The removable hardware adds about 0.4 g to the estimated assembled dry mass. The minimum clearance in the combined tolerance and deflection screen was 0.383 mm. The 30° organic-support slice used 23.3 g of estimated filament, compared with 53.9 g for Rev C sliced flat with rectilinear supports. [Engineering report](Engineering_Report.md)
 
@@ -27,6 +31,8 @@ The removable hardware adds about 0.4 g to the estimated assembled dry mass. The
 - [Rotor clearance screen](verification/Combined_Clearance.json) and [waypoint approach screen](verification/Waypoint_Approach.csv): geometric and simulated checks.
 - [Engineering report](Engineering_Report.md#benchmarks): comparisons with Rev B, MochiSwarm, and the ARC kit, with scope and evidence identified for each.
 - [Evidence scorecard](verification/Scorecard.csv) and [test log](verification/Lead_Test_Log.csv): 58/58 digital points and 58/100 overall at handoff. The remaining 42 points require physical evidence.
+
+</details>
 
 The model above is a light copy for viewing. Files: [drawings](ESP_FLY_Rev_C_Drawings_and_Specifications.pdf) · [STEP files](Rev_C_STEP_Files.zip) · [frame STL](Rev_C_Frame.stl) · [saddle STL](Rev_C_Saddle.stl) · [CadQuery source](build_blimp.py)
 

@@ -1,6 +1,8 @@
 # Proposed flight code
 
-A replacement for `StateMachine` in [`src`](../src). **It has not been reviewed or flown.** Track it in [#1](https://github.com/Patrick948-stack/Blimp-Club-Project/issues/1).
+The *state machine* is the part of the code that decides what the blimp does next. This is my replacement for the one in [`src`](../src). **It has not been reviewed or flown.** Track it in [#1](https://github.com/Patrick948-stack/Blimp-Club-Project/issues/1).
+
+<img src="../docs/readme-assets/bug.svg" width="100%" alt="The old code pushes up and sails over a low balloon. The fix pushes down and lines up.">
 
 <p>
 <picture>
@@ -8,6 +10,8 @@ A replacement for `StateMachine` in [`src`](../src). **It has not been reviewed 
   <img src="../docs/readme-assets/contacts-dark.svg" width="100%" alt="Simulated contacts: current code 0 of 27, steering fix 0 of 27, gentler turns and speed 3 of 27, keep going until contact 27 of 27">
 </picture>
 </p>
+
+Power runs from 0 (off) to 255 (full). *Damping* is how hard the blimp resists spinning.
 
 | Change | Before | After |
 |---|---|---|

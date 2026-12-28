@@ -10,29 +10,13 @@ This guide preserves the club’s original setup, operation, and troubleshooting
 
 The system consists of three cooperating layers:
 
-```
-Layer 1: Operator (PC)
-  ├─ Keyboard or Xbox controller input
-  ├─ Motor computation (20 Hz control loop)
-  └─ Live telemetry display & flight logging
-              │
-              │ USB Serial (115,200 baud)
-              │ [0x00 0xBB 0x66 0xFF] + ControlPacket
-              ↓
-Layer 2: Base Station ESP32
-  ├─ Receives commands from PC via USB serial
-  ├─ Relays to Blimp via ESP-NOW (2.4 GHz)
-  ├─ Receives telemetry from Blimp via ESP-NOW
-  └─ Streams to PC via USB serial
-              │
-              │ ESP-NOW (2.4 GHz)
-              │ 100–200 m typical range
-              ↓
-Layer 3: Blimp ESP32 (In Flight)
-  ├─ Sensors: Camera, IMU, battery ADC
-  ├─ Decision Logic: Manual or Autonomous mode
-  ├─ Motor Control: 4× PWM outputs (M1–M4)
-  └─ Telemetry: Vision, IMU, motor outputs, state
+```mermaid
+flowchart TB
+    PC["<b>Laptop</b><br/>Reads your keyboard or Xbox controller<br/>Shows and records live data"]
+    RELAY["<b>Relay, an ESP32-S3</b><br/>Passes messages both ways"]
+    BLIMP["<b>Blimp, an ESP32</b><br/>Reads the camera and sensors<br/>Decides, then drives the motors"]
+    PC <-->|"USB cable, 115,200 baud"| RELAY
+    RELAY <-->|"ESP-NOW radio, 2.4 GHz, 100 to 200 m"| BLIMP
 ```
 
 ### Wireless & Serial Protocols
@@ -78,6 +62,9 @@ The ESP-FLY blimp integrates the following key components:
 | Propellers | 4+ | Plastic; CCW and CW matched pairs |
 
 ### Motor Configuration
+
+> [!WARNING]
+> **Do not wire from this section yet.** The positions below disagree with the flight code and the CAD model. Check each motor at low power first. Tracked in [#14](https://github.com/Patrick948-stack/Blimp-Club-Project/issues/14).
 
 Four motors arranged in a diamond configuration provide three degrees of freedom:
 
