@@ -4,6 +4,7 @@ Run from the main folder:  python3 docs/readme-assets/make_graphics.py
 Each graphic is written twice, once for GitHub's dark theme and once for light.
 """
 import csv
+import json
 from collections import defaultdict
 from pathlib import Path
 
@@ -39,71 +40,47 @@ def text(x, y, s, cls="", size=None, anchor=None):
     return f'<text x="{x}" y="{y}" class="{cls}"{extra}>{s}</text>'
 
 
-# 1. Hero: both flights replayed from the simulator's own log, side view, to scale.
-SCALE, X0, Y0, LOOP = 150, 70, 326, 13.0
-sx = lambda x: X0 + SCALE * x
-sy = lambda z: Y0 - SCALE * (z - 2.0)
+# 1. Replays: the proposed fix under conditions meant to break it. Side view, from logged simulator flights.
+SKY = {"high": ("#3b2a63", "#8a5a86"), "blind": ("#0a0c12", "#232a3a"), "weak": ("#5a3416", "#b4713a"), "light": ("#0d4a54", "#3b8a8c"), "reverse": ("#3a1420", "#8c2f3a")}
 
 
-def flight(name, stop=None):
-    p = [(float(r["t"]), sx(float(r["x"])), sy(float(r["z"])), -57.2958 * float(r["pitch_rad"])) for r in rows(SIM / f"path_single_{name}.csv")]
-    return [q for q in p if stop is None or q[0] <= stop]
+def replay(key, title, note, win, loop=12.0):
+    d = json.loads((OUT / "replays.json").read_text())[key]
+    hit, zb = d["contact"], d["balloon"]
+    p = [q for q in d["path"] if q[0] <= (hit or 99) and q[1] < 5.9 and q[2] < 3.75]
+    S, h = 150, 400
+    X, Y = lambda x: 80 + S * x, lambda z: 268 - S * (z - 2)
+    end, (c0, c1) = p[-1][0], SKY[key]
+    pose = lambda q: f"translate({X(q[1]):.1f}px,{Y(q[2]):.1f}px) rotate({-57.3 * q[3]:.1f}deg)"
+    pc = lambda t: 100 * t / loop
+    kf = "".join(f"{pc(q[0]):.2f}%{{transform:{pose(q)}}}" for q in p)
+    line = "M" + "L".join(f"{X(q[1]):.1f} {Y(q[2]):.1f}" for q in p)
+    e = pc(end)
+    css = f"text{{font-family:{SANS}}}.b{{transform:{pose(p[-1])};animation:f {loop}s linear infinite}}@keyframes f{{{kf}100%{{transform:{pose(p[-1])}}}}}"
+    css += f".r{{animation:r {loop}s linear infinite}}@keyframes r{{0%,{e:.1f}%{{opacity:0}}{e + 1:.1f}%,100%{{opacity:1}}}}"
+    css += f".w{{opacity:0;animation:w {loop}s ease-out infinite}}@keyframes w{{0%,{e:.1f}%{{opacity:0;r:41px}}{e + .1:.1f}%{{opacity:.9;r:41px}}{e + 9:.1f}%,100%{{opacity:0;r:100px}}}}"
+    extra = ""
+    if key == "blind":
+        css += f".n{{opacity:0;animation:n {loop}s linear infinite}}@keyframes n{{0%,{pc(1):.1f}%{{opacity:0}}{pc(1) + .1:.1f}%,{pc(3):.1f}%{{opacity:1}}{pc(3) + .1:.1f}%,100%{{opacity:0}}}}"
+        extra = f'<g class="n"><rect x="0" y="0" width="{W}" height="{h}" rx="16" fill="#000" opacity=".55"/><text x="{W - 40}" y="100" text-anchor="end" fill="#fff" font-size="22">camera off</text></g>'
+    bx, by = X(3.5), Y(zb)
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {h}" width="{W}" height="{h}" role="img"><title>{title}. {win}</title>
+<style>{css}@media(prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>
+<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="{c0}"/><stop offset="1" stop-color="{c1}"/></linearGradient>
+<linearGradient id="m" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#b9bfca"/><stop offset=".55" stop-color="#7f8794"/><stop offset="1" stop-color="#d9dde4"/></linearGradient>
+<radialGradient id="k" cx=".36" cy=".3" r=".8"><stop stop-color="#ffb3ab"/><stop offset=".25" stop-color="#ff5a4d"/><stop offset="1" stop-color="#b81d12"/></radialGradient></defs>
+<rect width="{W}" height="{h}" rx="16" fill="url(#s)"/>
+<text x="40" y="58" fill="#fff" font-size="30" font-weight="700">{title}</text><text x="40" y="88" fill="#fff" fill-opacity=".75" font-size="19">{note}</text>
+<path d="{line}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"/>
+<path d="M{bx} {by + 41}V{h}" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>{f'<circle class="w" cx="{bx}" cy="{by}" r="41" fill="none" stroke="#fff" stroke-width="3"/>' if hit else ""}
+<path d="M{bx - 6} {by + 48}l6 -9l6 9z" fill="#b81d12"/><circle cx="{bx}" cy="{by}" r="41" fill="url(#k)"/>{extra}
+<g class="b"><path d="M-8 28v8M8 28v8" stroke="#fff" stroke-width="2"/><rect x="-14" y="34" width="28" height="6" rx="2" fill="#fff"/><ellipse rx="46.5" ry="32" fill="url(#m)"/><path d="M-46 0Q0 16 46 0M-46 0Q0-16 46 0M-46 0Q0 40 46 0M-46 0Q0-40 46 0" fill="none" stroke="#39404d" stroke-opacity=".3"/></g>
+<text class="r" x="40" y="{h - 32}" fill="#fff" font-size="26" font-weight="700">{win}</text></svg>
+'''
+    (OUT / f"replay-{key}.svg").write_text(svg)
 
 
-def contact_time():
-    """First moment the envelope outline reaches the balloon, both taken from the simulator scene."""
-    for r in rows(SIM / "path_single_proposed.csv"):
-        dx, dy, dz = float(r["x"]) - 3.5, float(r["y"]), float(r["z"]) - 2.0
-        if (dx / (.31 + .275)) ** 2 + (dy / (.275 + .275)) ** 2 + (dz / (.215 + .275)) ** 2 <= 1:
-            return float(r["t"])
-
-
-def hero(c):
-    hit = contact_time()
-    css, body = "", ""
-    ax = sy(2.0) + 41
-    body += "".join(f'<line x1="{sx(m):.0f}" y1="418" x2="{sx(m):.0f}" y2="426" stroke="{c["line"]}" stroke-width="2"/>' for m in range(6))
-    body += f'<line x1="{sx(0)}" y1="426" x2="{sx(5.5):.0f}" y2="426" stroke="{c["line"]}" stroke-width="2"/>'
-    body += "".join(text(f"{sx(m):.0f}", 450, f"{m} m", size=16, anchor="middle") for m in range(6))
-    body += text(48, 98, "ESP-FLY", "i", 72).replace("font-size:72px", "font-size:72px;font-weight:700;letter-spacing:-3px")
-    body += text(52, 134, "Autonomous racing blimp", size=23) + text(52, 162, "Two simulated flights, side view, to scale", size=16)
-    body += f'<line x1="{sx(3.5)}" y1="{ax}" x2="{sx(3.5)}" y2="426" stroke="{c["mid"]}" stroke-width="1.5"/>'
-    for name, stop in (("delivered", None), ("proposed", hit)):
-        p = flight(name, stop)
-        new = name == "proposed"
-        d = "M" + "L".join(f"{x:.1f} {y:.1f}" for _, x, y, _ in p)
-        dist = [0]
-        for a, b in zip(p, p[1:]):
-            dist.append(dist[-1] + ((b[1] - a[1]) ** 2 + (b[2] - a[2]) ** 2) ** .5)
-        L = dist[-1]
-        body += f'<path d="{d}" fill="none" stroke="{c["line"]}" stroke-width="2" stroke-dasharray="3 7"/>'
-        body += f'<path class="t{name[0]}" d="{d}" fill="none" stroke="{c["ink"] if new else c["ghost"]}" stroke-width="3" stroke-dasharray="{L:.0f} {L + 9:.0f}"/>'
-        k, tr = [], []
-        idx = list(range(0, len(p), 4)) + ([len(p) - 1] if (len(p) - 1) % 4 else [])
-        for i in idx:
-            t, x, y, a = p[i]
-            pc = 100 * t / LOOP
-            k.append(f"{pc:.2f}%{{transform:translate({x:.1f}px,{y:.1f}px) rotate({a:.1f}deg)}}")
-            tr.append(f"{pc:.2f}%{{stroke-dashoffset:{L - dist[i]:.1f}}}")
-        end = f"translate({p[-1][1]:.1f}px,{p[-1][2]:.1f}px) rotate({p[-1][3]:.1f}deg)"
-        css += f"@keyframes f{name[0]}{{{''.join(k)}100%{{transform:{end}}}}}@keyframes l{name[0]}{{{''.join(tr)}100%{{stroke-dashoffset:0}}}}"
-        css += f".f{name[0]}{{transform:{end};animation:f{name[0]} {LOOP}s linear infinite}}.t{name[0]}{{animation:l{name[0]} {LOOP}s linear infinite}}"
-    b = 100 * hit / LOOP
-    css += f"@keyframes on{{0%,{b:.2f}%{{opacity:0}}{b + .8:.2f}%,100%{{opacity:1}}}}.on{{animation:on {LOOP}s linear infinite}}"
-    css += f"@keyframes ring{{0%,{b:.2f}%{{r:41px;opacity:0}}{b + .1:.2f}%{{r:41px;opacity:.9}}{b + 9:.2f}%,100%{{r:92px;opacity:0}}}}.ring{{opacity:0;animation:ring {LOOP}s ease-out infinite}}"
-    body += f'<circle class="ring" cx="{sx(3.5)}" cy="{sy(2.0)}" r="41" fill="none" stroke="{c["hit"]}" stroke-width="3"/>'
-    body += f'<circle cx="{sx(3.5)}" cy="{sy(2.0)}" r="{.275 * SCALE:.1f}" fill="{c["hit"]}"/>'
-
-    def blimp(cls, fill, stroke):
-        return (f'<g class="{cls}"><path d="M-8 28v8M8 28v8" stroke="{stroke}" stroke-width="2"/><rect x="-13" y="34" width="26" height="6" rx="2" fill="{stroke}"/>'
-                f'<ellipse rx="{.31 * SCALE:.1f}" ry="{.215 * SCALE:.1f}" fill="{fill}"/><path d="M-46 0Q0 13 46 0M-46 0Q0-13 46 0" fill="none" stroke="{c["card"]}" stroke-opacity=".28" stroke-width="1.5"/></g>')
-    body += blimp("fd", c["ghost"], c["ghost"]) + blimp("fp", c["body"], c["mid"])
-    body += text(930, 214, "Current code", "b", anchor="end") + text(930, 238, "climbs over the balloon", anchor="end")
-    body += f'<g class="on">{text(656, 322, "Proposed fix", "i b")}{text(656, 346, f"contact at {hit:.1f} s", "i")}</g>'
-    return css, body
-
-
-# 2. Which code change did the work: one cell per simulated flight.
+# 2. Which code change did the work: one balloon per simulated flight.
 def contacts(c):
     names = [("delivered", "Current code"), ("pitch_fix_only", "+ steer down as well as up"), ("no_commit", "+ gentler turns and speed"), ("proposed", "+ keep going until contact")]
     data = defaultdict(list)
@@ -116,7 +93,8 @@ def contacts(c):
         body += text(32, y + 23, label, "i b" if key == "proposed" else "")
         for j, ok in enumerate(got):
             at = f' class="h" style="animation-delay:{.5 + j * .06:.2f}s"' if ok else ""
-            body += f'<rect x="{296 + j * 20.6:.1f}" y="{y}" width="16" height="32" rx="3" fill="{c["hit"] if ok else c["off"]}"{at}/>'
+            x, f = 305 + j * 20.6, c["hit"] if ok else c["off"]
+            body += f'<g fill="{f}"{at}><circle cx="{x:.1f}" cy="{y + 13}" r="8.6"/><path d="M{x - 3:.1f} {y + 25}l3 -4l3 4z"/><path d="M{x:.1f} {y + 24}v9" stroke="{c["mid"]}" stroke-opacity=".6"/></g>'
         body += text(930, y + 23, f"{sum(got)} of {len(got)}", "i b" if sum(got) else "", anchor="end")
     return css, body
 
@@ -188,10 +166,13 @@ def score(c):
 
 
 if __name__ == "__main__":
-    page("hero", 470, "Two simulated flights. The current code climbs over a red balloon. The proposed fix flies into it.", hero)
+    replay("high", "Raise the balloon", "0.4 m higher than the blimp", "It climbs and hits at 5.2 s")
+    replay("blind", "Cover the camera", "No picture from 1 to 3 seconds", "It recovers and hits at 5.3 s")
+    replay("weak", "Weaken the motors", "Only 60% of the expected push", "Slower, but it hits at 6.7 s")
+    replay("light", "Add 6 g of lift", "The blimp keeps floating up", "It misses. This one is not solved yet")
+    replay("reverse", "Reverse the steering", "Balloon 0.3 m high, up and down swapped", "It misses, so the test caught the bug")
     page("contacts", 278, "Simulated balloon contacts for four versions of the code", contacts)
     page("frame", 362, "Rev D compared with Rev C", frame)
     page("bug-test", 266, "The height test passes the fix and fails the planted bug", bug)
     score(THEMES["dark"])
     page("score", score.h, "Project scorecard by category", score)
-    print("contact at", contact_time(), "s")

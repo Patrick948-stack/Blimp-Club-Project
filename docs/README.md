@@ -10,6 +10,6 @@
 | See what comes next | [Roadmap](ROADMAP.md) |
 | Read the plan for the new ground station | [Ground control UI](ground-control-ui/README.md) |
 
-The README graphics are drawn from the test data by [`make_graphics.py`](readme-assets/make_graphics.py). If a result changes, run it again and the pictures update.
+The README charts and replays are drawn from test data by [`make_graphics.py`](readme-assets/make_graphics.py), and the 3D models come from the CAD files through [`make_3d_view.py`](readme-assets/make_3d_view.py). The opening animation and frame pictures are 3D renders of the same CAD files and a logged flight.
 
 [Back to the project](../README.md)
