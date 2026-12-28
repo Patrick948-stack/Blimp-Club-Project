@@ -1,0 +1,22 @@
+name: Share a measurement
+description: Results from a print, a bench test or a flight
+labels: [measurement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you measure, and how?
+      description: Include the printer, filament, tool or scale you used.
+    validations:
+      required: true
+  - type: textarea
+    id: prediction
+    attributes:
+      label: What did you expect?
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you get?
+      description: List every repeat, not only the average. Add photos.
+    validations:
+      required: true
