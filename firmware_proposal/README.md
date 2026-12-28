@@ -2,10 +2,12 @@
 
 A replacement for `StateMachine` in [`src`](../src). **It has not been reviewed or flown.** Track it in [#1](https://github.com/Patrick948-stack/Blimp-Club-Project/issues/1).
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="../docs/readme-assets/contacts-light.svg">
   <img src="../docs/readme-assets/contacts-dark.svg" width="100%" alt="Simulated contacts: current code 0 of 27, steering fix 0 of 27, gentler turns and speed 3 of 27, keep going until contact 27 of 27">
 </picture>
+</p>
 
 | Change | Before | After |
 |---|---|---|

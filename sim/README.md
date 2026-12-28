@@ -2,13 +2,15 @@
 
 This runs the club's real flight code inside a [MuJoCo](https://mujoco.org) physics simulation, without a blimp.
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="../docs/readme-assets/hero-light.svg">
   <img src="../docs/readme-assets/hero-dark.svg" width="100%" alt="Two simulated flights replayed from path_single_delivered.csv and path_single_proposed.csv">
 </picture>
+</p>
 
 ```mermaid
-flowchart LR
+flowchart TB
     WORLD["MuJoCo world<br/>lift, drag, tethers"] --> EYE["Simulated camera<br/>and gyro"]
     EYE --> CODE["StateMachine.cpp<br/>compiled, not rewritten"]
     CODE --> MOTOR["Motor power<br/>to thrust"]

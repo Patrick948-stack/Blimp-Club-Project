@@ -1,7 +1,9 @@
+<p>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/readme-assets/hero-light.svg">
   <img src="docs/readme-assets/hero-dark.svg" width="100%" alt="ESP-FLY, an autonomous racing blimp. Animation of two simulated flights: the current code climbs over a balloon, and the proposed fix flies into it at 5.3 seconds.">
 </picture>
+</p>
 
 <h3 align="center">A hand-sized robot under a helium balloon. It finds targets with a camera and flies into them.</h3>
 
@@ -45,19 +47,23 @@ The blimp has one motor that lifts and one that pushes down. The second could ne
 
 **Fixing it changed nothing.** The blimp still missed every balloon, so I added the other changes one at a time to see which one mattered.
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/readme-assets/contacts-light.svg">
   <img src="docs/readme-assets/contacts-dark.svg" width="100%" alt="Simulated flights that touched the balloon: current code 0 of 27, steering fix 0 of 27, gentler turns and speed 3 of 27, keep going until contact 27 of 27">
 </picture>
+</p>
 
 The code was also turning toward the next balloon 0.6 to 0.9 m too early. It took all of the changes together to make contact.
 
 **Then I tested the test.** I reversed the steering on purpose, and the simple test still passed 18 of 27 flights. A harder test, with the balloon at nine heights, caught it.
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/readme-assets/bug-test-light.svg">
   <img src="docs/readme-assets/bug-test-dark.svg" width="100%" alt="At nine balloon heights the proposed fix touches 6 of 6 every time. The same code with steering reversed touches only when the balloon is level or 0.1 m high.">
 </picture>
+</p>
 
 <details>
 <summary><b>Run it yourself</b></summary>
@@ -96,14 +102,16 @@ simenv/bin/python sim/run_batch.py single --procs 4
 
 A bent arm points its motor the wrong way. On Rev C, the front arms were the weak spot, so Rev D adds a rib under each one. Here is the same push on both, with the movement drawn 30 times larger:
 
-<img src="docs/images/rev-d-bend.gif" width="100%" alt="The same load bends the Rev C arm 0.566 mm and the Rev D arm 0.240 mm">
+<p><img src="docs/images/rev-d-bend.gif" width="100%" alt="The same load bends the Rev C arm 0.566 mm and the Rev D arm 0.240 mm"></p>
 
 The frame weighs 12.75 g with its saddle, so every gain had a price. This is the whole trade, including what got worse:
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/readme-assets/frame-light.svg">
   <img src="docs/readme-assets/frame-dark.svg" width="100%" alt="Rev D compared with Rev C. Front arm bending 58% better, worst-case propeller gap 52% better, rear propeller gap 31% better, front ring knock 13% better, printed weight 1% worse, saddle bending 11% worse.">
 </picture>
+</p>
 
 | Decision | Why | What it cost |
 |---|---|---|
@@ -115,23 +123,21 @@ The frame weighs 12.75 g with its saddle, so every gain had a price. This is the
 ## How it flies
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph blimp["On the blimp"]
-        CAM["Camera<br/>320 x 240"] --> BRAIN["ESP32-S3<br/>flight code"]
+        CAM["Camera, 320 x 240"] --> BRAIN["ESP32-S3 flight code"]
         IMU["Gyro"] --> BRAIN
-        BAT["Battery"] --> BRAIN
-        BRAIN --> FWD["M1, M4<br/>forward and turn"]
-        BRAIN --> VERT["M2, M3<br/>up and down"]
+        BRAIN --> FWD["M1 and M4: forward, turn"]
+        BRAIN --> VERT["M2 and M3: up, down"]
     end
-    BRAIN <-->|ESP-NOW radio| RELAY["ESP32-S3<br/>relay"]
-    RELAY <-->|USB| PC["Ground station<br/>on a laptop"]
+    BRAIN <-->|ESP-NOW radio| RELAY["ESP32-S3 relay"]
+    RELAY <-->|USB| PC["Ground station laptop"]
 ```
 
 All flight decisions happen on the blimp. The laptop shows live data and can take over at any time.
 
 ```mermaid
 stateDiagram-v2
-    direction LR
     Searching --> Tracking: balloon in view
     Tracking --> Searching: balloon lost
     Tracking --> Committed: balloon looks big
@@ -143,10 +149,12 @@ The *Committed* step is the proposed fix. The club's code goes straight from *Tr
 
 ## What is not proven yet
 
+<p>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/readme-assets/score-light.svg">
   <img src="docs/readme-assets/score-dark.svg" width="100%" alt="Scorecard: 58 of 100 points earned. The other 42 need real prints, measurements and flights.">
 </picture>
+</p>
 
 The [scorecard](hardware/rev-d/verification/SCORECARD.csv) reserves 42 points for real hardware, so computer results alone cannot fill it. The biggest gaps:
 
