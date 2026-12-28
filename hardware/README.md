@@ -33,7 +33,7 @@ Select a frame to spin it.
 <table>
 <tr>
 <td width="25%"><a href="original/README.md"><img src="../docs/readme-assets/frame-original.webp" width="100%" alt="The original club frame"></a></td>
-<td width="25%"><a href="rev-b/Rev_B_View.stl"><img src="../docs/readme-assets/frame-rev-b.webp" width="100%" alt="Rev B frame"></a></td>
+<td width="25%"><a href="rev-b/README.md"><img src="../docs/readme-assets/frame-rev-b.webp" width="100%" alt="Rev B frame"></a></td>
 <td width="25%"><a href="rev-c/README.md"><img src="../docs/readme-assets/frame-rev-c.webp" width="100%" alt="Rev C frame"></a></td>
 <td width="25%"><a href="../README.md#spin-it"><img src="../docs/readme-assets/frame-rev-d.webp" width="100%" alt="Rev D frame"></a></td>
 </tr>

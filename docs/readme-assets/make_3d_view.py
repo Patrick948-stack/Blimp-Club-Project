@@ -1,7 +1,7 @@
 """Build the 3D models that readers can spin and zoom inside the README files.
 
 Run from the main folder:
-  uv run --with cadquery --with trimesh --with fast-simplification python docs/readme-assets/make_3d_view.py
+  uv run --with cadquery --with trimesh --with fast-simplification --with pymeshlab python docs/readme-assets/make_3d_view.py
 For viewing only. To print, use the STL files in hardware/rev-d.
 """
 import base64
@@ -28,6 +28,21 @@ def light(shape, triangles):
         v, f = fast_simplification.simplify(m.vertices.astype("float32"), m.faces, target_reduction=1 - triangles / len(m.faces), agg=7)
         m = trimesh.Trimesh(v, f, process=False)
     return m
+
+
+def light_mesh(path, triangles):
+    """Reduce a finished mesh that has no CAD file behind it."""
+    import pymeshlab
+    m = trimesh.load(path)
+    m.merge_vertices(digits_vertex=3)
+    m.update_faces(m.nondegenerate_faces())
+    s = pymeshlab.MeshSet()
+    s.add_mesh(pymeshlab.Mesh(m.vertices, m.faces))
+    s.meshing_repair_non_manifold_edges()
+    s.meshing_repair_non_manifold_vertices()
+    s.meshing_decimation_quadric_edge_collapse(targetfacenum=triangles, qualitythr=.4, preservenormal=True, planarquadric=True)
+    c = s.current_mesh()
+    return trimesh.Trimesh(c.vertex_matrix(), c.face_matrix(), process=False)
 
 
 def layer(b):
@@ -103,4 +118,5 @@ if __name__ == "__main__":
             m.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]))
             m.apply_scale(1000)
             old.append(m)
-    trimesh.util.concatenate(old).export("hardware/rev-b/Rev_B_View.stl")  # full detail: too many triangles for a README
+    trimesh.util.concatenate(old).export("hardware/rev-b/Rev_B_View.stl")  # full detail
+    put("hardware/rev-b/README.md", "RevB", [light_mesh("hardware/rev-b/Rev_B_View.stl", 3400)])
