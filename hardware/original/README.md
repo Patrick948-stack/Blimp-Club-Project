@@ -1,6 +1,6 @@
 # The original frame
 
-Designed by Lehigh's Swarm Robotics Club. This is where my version started.
+Designed by Lehigh's Swarm Robotics Club for the [original project](https://github.com/David-Cai-Liang/ESP-FLY-BLIMP-WITH-CAM). This is where my version started.
 
 Drag to turn it. Scroll to zoom.
 

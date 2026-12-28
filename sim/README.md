@@ -19,7 +19,7 @@ Do the [one-time setup](../docs/CODE_REVIEW.md#run-the-tests-yourself), then run
 
 | Command | What it tests | Flights | Recorded result |
 |---|---|---:|---|
-| `simenv/bin/python sim/run_batch.py single` | One balloon, four versions of the code | 108 | Proposed fix 27 of 27, current code 0 of 27 |
+| `simenv/bin/python sim/run_batch.py single` | One balloon, four versions of the code | 108 | Proposed fix 27 of 27, original code 0 of 27 |
 | `simenv/bin/python sim/run_batch.py course` | Two full courses | 40 | None finished |
 | `simenv/bin/python sim/run_batch.py robust` | Weak motors, gusts, delay, lost frames | 57 | Fails at +5, +10 and -10 g of lift |
 

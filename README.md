@@ -16,7 +16,7 @@ Imagine [a race](docs/COMPETITION.md) where nobody holds a controller. Balloons 
 This is one of those blimps. I redesigned its frame, then worked out why its code kept missing.
 
 > [!NOTE]
-> **This is my personal learning project, not an official club release.** It builds on original code and hardware from Lehigh's Swarm Robotics Club, which I cloned with the club leader's permission. The club has not adopted any of my changes. I am doing it for fun, and to learn 3D modeling, strength analysis, flight simulation and drone control.
+> **This is my personal learning project, not an official club release.** It builds on the [original project](https://github.com/David-Cai-Liang/ESP-FLY-BLIMP-WITH-CAM) by Lehigh's Swarm Robotics Club, which I cloned with the club leader's permission. The club has not adopted any of my changes. I am doing it for fun, and to learn 3D modeling, strength analysis, flight simulation and drone control.
 
 ## Meet the blimp
 
@@ -127,7 +127,7 @@ Select a sheet to see it full size, or get all eight as a [PDF](hardware/rev-d/E
 
 ## Why it kept missing
 
-When a balloon is below the blimp, it should go down. The old code only knew how to go up.
+When a balloon is below the blimp, it should go down. The version I copied only knew how to go up.
 
 <img src="docs/readme-assets/bug.svg" width="100%" alt="The camera sees the balloon below center. The old code always pushes up and sails over it. My fix pushes down when it should and lines up.">
 
@@ -147,12 +147,12 @@ When a balloon is below the blimp, it should go down. The old code only knew how
 
 </details>
 
-**Then came the surprise: fixing that changed nothing.** It still missed every time. So I added my other changes one by one, and found the bigger problem. The blimp was turning toward the next balloon just *before* it reached this one.
+**Then came the surprise: fixing that changed nothing.** It still missed every time in my simulator. So I added my other changes one by one, and found the bigger problem. The blimp was turning toward the next balloon just *before* it reached this one.
 
 <p>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/readme-assets/contacts-light.svg">
-  <img src="docs/readme-assets/contacts-dark.svg" width="100%" alt="Simulated flights that touched the balloon: current code 0 of 27, steering fix 0 of 27, gentler turns and speed 3 of 27, keep going until contact 27 of 27">
+  <img src="docs/readme-assets/contacts-dark.svg" width="100%" alt="Simulated flights that touched the balloon: original code 0 of 27, steering fix 0 of 27, gentler turns and speed 3 of 27, keep going until contact 27 of 27">
 </picture>
 </p>
 
@@ -269,6 +269,6 @@ Everything else is in the [guides](docs/README.md).
 </tr>
 </table>
 
-**Original source:** the flight code, first frame and ground station come from Lehigh's Swarm Robotics Club, written by [David Cai Liang](https://github.com/David-Cai-Liang). Cloned with the club leader's permission.
+**Original project:** [ESP-FLY-BLIMP-WITH-CAM](https://github.com/David-Cai-Liang/ESP-FLY-BLIMP-WITH-CAM) by [David Cai Liang](https://github.com/David-Cai-Liang) and Lehigh's Swarm Robotics Club. The flight code, first frame and ground station come from there, cloned with the club leader's permission. My tests use [their version from September 15, 2026](https://github.com/David-Cai-Liang/ESP-FLY-BLIMP-WITH-CAM/tree/e8d1a03edb6ff802fc1af54c7e0d5bed915bab94). They have kept improving it since.
 
 Some of the code and documentation was written with AI help. The [code review guide](docs/CODE_REVIEW.md) shows how to check it.

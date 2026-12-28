@@ -176,7 +176,7 @@ def replay(key, title, note, win, loop=12.0):
 
 # 2. Which code change did the work: one balloon per simulated flight.
 def contacts(c):
-    names = [("delivered", "Current code"), ("pitch_fix_only", "+ steer down as well as up"), ("no_commit", "+ gentler turns and speed"), ("proposed", "+ keep going until contact")]
+    names = [("delivered", "Original code"), ("pitch_fix_only", "+ steer down as well as up"), ("no_commit", "+ gentler turns and speed"), ("proposed", "+ keep going until contact")]
     data = defaultdict(list)
     for r in rows(SIM / "single.csv"):
         data[r["controller"]].append(bool(r["first_contact_s"]))

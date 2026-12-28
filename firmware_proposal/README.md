@@ -1,13 +1,13 @@
 # Proposed flight code
 
-The *state machine* is the part of the code that decides what the blimp does next. This is my replacement for the one in [`src`](../src). **It has not been reviewed or flown.** Track it in [#1](https://github.com/Patrick948-stack/Blimp-Club-Project/issues/1).
+The *state machine* is the part of the code that decides what the blimp does next. This is my replacement for the one in [`src`](../src), which comes from the [original project](https://github.com/David-Cai-Liang/ESP-FLY-BLIMP-WITH-CAM/tree/e8d1a03edb6ff802fc1af54c7e0d5bed915bab94) as it was on September 15, 2026. **It has not been reviewed or flown.** Track it in [#1](https://github.com/Patrick948-stack/Blimp-Club-Project/issues/1).
 
 <img src="../docs/readme-assets/bug.svg" width="100%" alt="The old code pushes up and sails over a low balloon. The fix pushes down and lines up.">
 
 <p>
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="../docs/readme-assets/contacts-light.svg">
-  <img src="../docs/readme-assets/contacts-dark.svg" width="100%" alt="Simulated contacts: current code 0 of 27, steering fix 0 of 27, gentler turns and speed 3 of 27, keep going until contact 27 of 27">
+  <img src="../docs/readme-assets/contacts-dark.svg" width="100%" alt="Simulated contacts: original code 0 of 27, steering fix 0 of 27, gentler turns and speed 3 of 27, keep going until contact 27 of 27">
 </picture>
 </p>
 
