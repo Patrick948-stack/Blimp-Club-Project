@@ -1,16 +1,16 @@
 # Flight simulator
 
-This runs the club's real flight code inside a [MuJoCo](https://mujoco.org) physics simulation, without a blimp.
+A virtual room with real physics, built with [MuJoCo](https://mujoco.org). It runs the club's real flight code, so you can test an idea in seconds without a blimp.
 
 <img src="../docs/readme-assets/hero.webp" width="100%" alt="A simulated flight, replayed in 3D from the logged positions">
 
 ```mermaid
 flowchart TB
-    WORLD["MuJoCo world<br/>lift, drag, tethers"] --> EYE["Simulated camera<br/>and gyro"]
-    EYE --> CODE["StateMachine.cpp<br/>compiled, not rewritten"]
-    CODE --> MOTOR["Motor power<br/>to thrust"]
-    MOTOR --> WORLD
-    WORLD --> LOG["results/*.csv"]
+    WORLD["Virtual room<br/>blimp, balloon, air"] -->|"what it sees"| EYE["Pretend camera<br/>and motion sensor"]
+    EYE --> CODE["The real<br/>flight code"]
+    CODE -->|"what it decides"| MOTOR["Pretend motors"]
+    MOTOR -->|"push"| WORLD
+    WORLD --> LOG["Results you can check"]
 ```
 
 ## Run it
@@ -23,7 +23,7 @@ Do the [one-time setup](../docs/CODE_REVIEW.md#run-the-tests-yourself), then run
 | `simenv/bin/python sim/run_batch.py course` | Two full courses | 40 | None finished |
 | `simenv/bin/python sim/run_batch.py robust` | Weak motors, gusts, delay, lost frames | 57 | Fails at +5, +10 and -10 g of lift |
 
-Sweep one setting and get a graph:
+Try a range of values for one setting and get a graph. This one changes the lift, in grams:
 
 ```bash
 simenv/bin/python sim/practice_sweep.py net_buoyancy_g -10 -5 0 5
