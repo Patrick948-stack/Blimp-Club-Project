@@ -1,1 +1,12 @@
 flight.log
+
+# Full-resolution engineering results kept in the local project checkout.
+/project-archive/
+
+# Files the practices create.
+sim/build/
+simenv/
+my_firmware/
+My_*
+__pycache__/
+.DS_Store

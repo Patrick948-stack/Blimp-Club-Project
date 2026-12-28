@@ -1,0 +1,27 @@
+test_id,scope,tool,state,result,evidence
+V01,Rev C bundle checksums,Python,complete,112 of 112 files match,review/Baseline_Source.json
+V02,"Rev C CAD, audit, FEA and slicer replay","CadQuery, CalculiX, PrusaSlicer",complete,Reproduced; 11 findings,rev-d/Engineering_Report.md
+V03,"Independent interface measurement, C and D",CadQuery,complete,Rev C nut undersized,review/rev_c_interfaces.json
+V04,Rev D CAD sweeps and 946-pair audit,CadQuery,complete,Pass,rev-d/verification/Assembly_Final.json
+V05,"Tolerance, tool access, battery and camera checks",CadQuery,complete,Pass,rev-d/verification/Tolerance_and_Service.json
+V06,Cantilever benchmark,"Gmsh, CalculiX",complete,Within 1% of theory,evidence/fea/cantilever/Cantilever_Benchmark.json
+V07,Matched C and D structural cases,"Gmsh, CalculiX",complete,Off-axis motion down 58%,rev-d/verification/Structural_Cases.csv
+V08,Combined tolerance and deflection screen,CalculiX,complete,0.391 mm worst gap,rev-d/verification/Combined_Clearance.csv
+V09,"Rail trade study, six options","CadQuery, CalculiX",complete,Webbed rail selected,evidence/trade/Trade_Study.csv
+V10,Matched slicing,PrusaSlicer,complete,+2% frame filament,evidence/slicer/Slicer_Replay.json
+V11,Geometric waypoint screen with padded box,Python,complete,Early trigger confirmed,rev-d/verification/Waypoint_Approach.csv
+V12,Buoyancy and pitch trim,Python,complete,Full fill too light,sim/Trim_and_Buoyancy.json
+V13,Simulator checks against hand calculations,MuJoCo,complete,Drag differs by about 2.3x,sim/Model_Checks.json
+V14,"Single waypoint, 108 trials",MuJoCo,complete,As delivered 0 of 27; proposal 27 of 27,sim/results/single.csv
+V15,"Rectangle and figure-eight, 40 trials",MuJoCo,complete - objective failed,0 of 40 courses finished,sim/results/course.csv
+V16,"Sensitivity sweep, 57 trials",MuJoCo,complete - weaknesses found,"Fails at +5, +10 and -10 g",sim/results/robust.csv
+V17,Stock MochiSwarm reference,MuJoCo,complete,4 of 5 balloons in 200 s; different robot,sim/results/stock_reference.json
+S01,Student replays,See STUDENT_GUIDE.md,pending,,
+S02,Slice with the lab's real printer profile,PrusaSlicer,pending,,
+P01,"Coupon, first article, fit and mass","Calipers, scale",pending physical,,
+P02,"Unpowered proof and repeat loads, three prints","Fixture, dial gauge",pending physical,,
+P03,Timed service and packing,Stopwatch,pending physical,,
+P04,"Guarded thrust, vibration and command loss",Thrust stand,pending physical,,
+P05,"Weigh-in, trim and supervised contact","Scale, event log",pending physical,,
+D-TRIM,"Lift sweep, unseen seeds 101 to 106",MuJoCo 4.2.0,complete,Contact before turning in all flights from -5 to +2 g and none at -8 or +4 g,sim/results/trim_sweep.csv
+D-HEIGHT,"Balloon height sweep, proposal against reversed steering",MuJoCo 4.2.0,complete,Proposal 54 of 54. Reversed version fails from 0.1 m low and from 0.2 m high,sim/results/height_sweep_proposed.csv

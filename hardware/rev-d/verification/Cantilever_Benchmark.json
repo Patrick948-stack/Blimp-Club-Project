@@ -1,0 +1,35 @@
+{
+ "length_width_height_mm": [
+  40.0,
+  2.4,
+  1.8
+ ],
+ "E_MPa": 2500.0,
+ "nu": 0.35,
+ "tip_load_N": 0.1,
+ "theory_tip_mm": 0.7327698673982624,
+ "theory_root_stress_MPa": 3.08641975308642,
+ "meshes": {
+  "1.8": {
+   "elements": 450,
+   "tip_mm": 0.72613,
+   "error_vs_theory_pct": -0.91,
+   "midspan_stress_over_theory": 0.9995,
+   "reaction_error_N": 5.240000001405232e-07
+  },
+  "0.9": {
+   "elements": 1325,
+   "tip_mm": 0.72757,
+   "error_vs_theory_pct": -0.71,
+   "midspan_stress_over_theory": 1.0002,
+   "reaction_error_N": 2.800000001579317e-07
+  },
+  "0.6": {
+   "elements": 4970,
+   "tip_mm": 0.72804,
+   "error_vs_theory_pct": -0.65,
+   "midspan_stress_over_theory": 1.0001,
+   "reaction_error_N": 1.8999999995550354e-07
+  }
+ }
+}

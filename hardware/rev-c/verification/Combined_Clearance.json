@@ -1,0 +1,258 @@
+[
+  {
+    "run": "release-fine-run",
+    "load": "M1_off_axis",
+    "rotor": "M1",
+    "pose_screen_gap_mm": 0.7928037553681386,
+    "local_relative_motion_mm": 0.023260982535301684,
+    "combined_screen_gap_mm": 0.7695427728328369
+  },
+  {
+    "run": "release-fine-run",
+    "load": "M1_off_axis",
+    "rotor": "M4",
+    "pose_screen_gap_mm": 0.7928037553681386,
+    "local_relative_motion_mm": 1.5206536753542959e-05,
+    "combined_screen_gap_mm": 0.792788548831385
+  },
+  {
+    "run": "release-fine-run",
+    "load": "M1_off_axis",
+    "rotor": "M2",
+    "pose_screen_gap_mm": 0.397803755368139,
+    "local_relative_motion_mm": 5.1890659971605685e-05,
+    "combined_screen_gap_mm": 0.39775186470816737
+  },
+  {
+    "run": "release-fine-run",
+    "load": "M1_off_axis",
+    "rotor": "M3",
+    "pose_screen_gap_mm": 0.397803755368139,
+    "local_relative_motion_mm": 5.3103569578020656e-05,
+    "combined_screen_gap_mm": 0.397750651798561
+  },
+  {
+    "run": "release-fine-run",
+    "load": "M1_thrust",
+    "rotor": "M1",
+    "pose_screen_gap_mm": 0.7928037553681386,
+    "local_relative_motion_mm": 0.030940917385276236,
+    "combined_screen_gap_mm": 0.7618628379828624
+  },
+  {
+    "run": "release-fine-run",
+    "load": "M1_thrust",
+    "rotor": "M4",
+    "pose_screen_gap_mm": 0.7928037553681386,
+    "local_relative_motion_mm": 6.766933582440678e-06,
+    "combined_screen_gap_mm": 0.7927969884345561
+  },
+  {
+    "run": "release-fine-run",
+    "load": "M1_thrust",
+    "rotor": "M2",
+    "pose_screen_gap_mm": 0.397803755368139,
+    "local_relative_motion_mm": 2.1962074672524543e-05,
+    "combined_screen_gap_mm": 0.39778179329346647
+  },
+  {
+    "run": "release-fine-run",
+    "load": "M1_thrust",
+    "rotor": "M3",
+    "pose_screen_gap_mm": 0.397803755368139,
+    "local_relative_motion_mm": 2.460766410225793e-05,
+    "combined_screen_gap_mm": 0.3977791477040367
+  },
+  {
+    "run": "release-fine-run",
+    "load": "M2_up",
+    "rotor": "M1",
+    "pose_screen_gap_mm": 0.7928037553681386,
+    "local_relative_motion_mm": 0.00010210678220898469,
+    "combined_screen_gap_mm": 0.7927016485859296
+  },
+  {
+    "run": "release-fine-run",
+    "load": "M2_up",
+    "rotor": "M4",
+    "pose_screen_gap_mm": 0.7928037553681386,
+    "local_relative_motion_mm": 0.00010155475865271438,
+    "combined_screen_gap_mm": 0.7927022006094859
+  },
+  {
+    "run": "release-fine-run",
+    "load": "M2_up",
+    "rotor": "M2",
+    "pose_screen_gap_mm": 0.397803755368139,
+    "local_relative_motion_mm": 0.003545394729782413,
+    "combined_screen_gap_mm": 0.39425836063835656
+  },
+  {
+    "run": "release-fine-run",
+    "load": "M2_up",
+    "rotor": "M3",
+    "pose_screen_gap_mm": 0.397803755368139,
+    "local_relative_motion_mm": 0.003601900356204822,
+    "combined_screen_gap_mm": 0.39420185501193417
+  },
+  {
+    "run": "release-fine-run",
+    "load": "M3_down",
+    "rotor": "M1",
+    "pose_screen_gap_mm": 0.7928037553681386,
+    "local_relative_motion_mm": 0.00010202592202646408,
+    "combined_screen_gap_mm": 0.7927017294461122
+  },
+  {
+    "run": "release-fine-run",
+    "load": "M3_down",
+    "rotor": "M4",
+    "pose_screen_gap_mm": 0.7928037553681386,
+    "local_relative_motion_mm": 0.00010158648454181875,
+    "combined_screen_gap_mm": 0.7927021688835968
+  },
+  {
+    "run": "release-fine-run",
+    "load": "M3_down",
+    "rotor": "M2",
+    "pose_screen_gap_mm": 0.397803755368139,
+    "local_relative_motion_mm": 0.0035595108563919635,
+    "combined_screen_gap_mm": 0.39424424451174706
+  },
+  {
+    "run": "release-fine-run",
+    "load": "M3_down",
+    "rotor": "M3",
+    "pose_screen_gap_mm": 0.397803755368139,
+    "local_relative_motion_mm": 0.0036072660668614617,
+    "combined_screen_gap_mm": 0.39419648930127754
+  },
+  {
+    "run": "release-fine-run",
+    "load": "forward_pair",
+    "rotor": "M1",
+    "pose_screen_gap_mm": 0.7928037553681386,
+    "local_relative_motion_mm": 0.030941473578838165,
+    "combined_screen_gap_mm": 0.7618622817893005
+  },
+  {
+    "run": "release-fine-run",
+    "load": "forward_pair",
+    "rotor": "M4",
+    "pose_screen_gap_mm": 0.7928037553681386,
+    "local_relative_motion_mm": 0.031017883841090978,
+    "combined_screen_gap_mm": 0.7617858715270477
+  },
+  {
+    "run": "release-fine-run",
+    "load": "forward_pair",
+    "rotor": "M2",
+    "pose_screen_gap_mm": 0.397803755368139,
+    "local_relative_motion_mm": 1.3988357269934254e-05,
+    "combined_screen_gap_mm": 0.39778976701086904
+  },
+  {
+    "run": "release-fine-run",
+    "load": "forward_pair",
+    "rotor": "M3",
+    "pose_screen_gap_mm": 0.397803755368139,
+    "local_relative_motion_mm": 1.0109250253178143e-05,
+    "combined_screen_gap_mm": 0.3977936461178858
+  },
+  {
+    "run": "release-sensitivity-run",
+    "load": "M1_thrust",
+    "rotor": "M1",
+    "pose_screen_gap_mm": 0.7928037553681386,
+    "local_relative_motion_mm": 0.12376407014785376,
+    "combined_screen_gap_mm": 0.6690396852202849
+  },
+  {
+    "run": "release-sensitivity-run",
+    "load": "M1_thrust",
+    "rotor": "M4",
+    "pose_screen_gap_mm": 0.7928037553681386,
+    "local_relative_motion_mm": 2.7067621090726233e-05,
+    "combined_screen_gap_mm": 0.7927766877470479
+  },
+  {
+    "run": "release-sensitivity-run",
+    "load": "M1_thrust",
+    "rotor": "M2",
+    "pose_screen_gap_mm": 0.397803755368139,
+    "local_relative_motion_mm": 8.784841338419194e-05,
+    "combined_screen_gap_mm": 0.3977159069547548
+  },
+  {
+    "run": "release-sensitivity-run",
+    "load": "M1_thrust",
+    "rotor": "M3",
+    "pose_screen_gap_mm": 0.397803755368139,
+    "local_relative_motion_mm": 9.843071315194724e-05,
+    "combined_screen_gap_mm": 0.39770532465498704
+  },
+  {
+    "run": "release-sensitivity-run",
+    "load": "M2_up",
+    "rotor": "M1",
+    "pose_screen_gap_mm": 0.7928037553681386,
+    "local_relative_motion_mm": 0.0004084367072740178,
+    "combined_screen_gap_mm": 0.7923953186608647
+  },
+  {
+    "run": "release-sensitivity-run",
+    "load": "M2_up",
+    "rotor": "M4",
+    "pose_screen_gap_mm": 0.7928037553681386,
+    "local_relative_motion_mm": 0.00040621595715301367,
+    "combined_screen_gap_mm": 0.7923975394109856
+  },
+  {
+    "run": "release-sensitivity-run",
+    "load": "M2_up",
+    "rotor": "M2",
+    "pose_screen_gap_mm": 0.397803755368139,
+    "local_relative_motion_mm": 0.014181166259474926,
+    "combined_screen_gap_mm": 0.3836225891086641
+  },
+  {
+    "run": "release-sensitivity-run",
+    "load": "M2_up",
+    "rotor": "M3",
+    "pose_screen_gap_mm": 0.397803755368139,
+    "local_relative_motion_mm": 0.014407414241846137,
+    "combined_screen_gap_mm": 0.38339634112629284
+  },
+  {
+    "run": "release-sensitivity-run",
+    "load": "forward_ring_contact",
+    "rotor": "M1",
+    "pose_screen_gap_mm": 0.7928037553681386,
+    "local_relative_motion_mm": 0.39614934186088285,
+    "combined_screen_gap_mm": 0.3966544135072558
+  },
+  {
+    "run": "release-sensitivity-run",
+    "load": "forward_ring_contact",
+    "rotor": "M4",
+    "pose_screen_gap_mm": 0.7928037553681386,
+    "local_relative_motion_mm": 3.0892921213530326e-05,
+    "combined_screen_gap_mm": 0.7927728624469251
+  },
+  {
+    "run": "release-sensitivity-run",
+    "load": "forward_ring_contact",
+    "rotor": "M2",
+    "pose_screen_gap_mm": 0.397803755368139,
+    "local_relative_motion_mm": 0.00019270170648836768,
+    "combined_screen_gap_mm": 0.3976110536616506
+  },
+  {
+    "run": "release-sensitivity-run",
+    "load": "forward_ring_contact",
+    "rotor": "M3",
+    "pose_screen_gap_mm": 0.397803755368139,
+    "local_relative_motion_mm": 0.00019891836388898865,
+    "combined_screen_gap_mm": 0.39760483700425003
+  }
+]

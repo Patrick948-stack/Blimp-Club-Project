@@ -1,0 +1,100 @@
+{
+ "dry_mass_g": 60.52907390651791,
+ "modeled_volume_L": 76.77528846597855,
+ "lift": [
+  {
+   "case": "Sea level 20 C, 99% He",
+   "air_g_per_L": 1.2041,
+   "net_lift_g_per_L": 1.0273,
+   "gross_net_lift_g": 78.9,
+   "minus_dry_mass_g": 18.3,
+   "neutral_volume_L": 58.9,
+   "within_10gf_without_ballast": false
+  },
+  {
+   "case": "Bethlehem gym 22 C, 1000 hPa, 97% He",
+   "air_g_per_L": 1.1803,
+   "net_lift_g_per_L": 0.9867,
+   "gross_net_lift_g": 75.8,
+   "minus_dry_mass_g": 15.2,
+   "neutral_volume_L": 61.3,
+   "within_10gf_without_ballast": false
+  },
+  {
+   "case": "Warm 30 C, 1000 hPa, 95% He",
+   "air_g_per_L": 1.1492,
+   "net_lift_g_per_L": 0.9408,
+   "gross_net_lift_g": 72.2,
+   "minus_dry_mass_g": 11.7,
+   "neutral_volume_L": 64.3,
+   "within_10gf_without_ballast": false
+  },
+  {
+   "case": "Denver-like 22 C, 840 hPa, 97% He",
+   "air_g_per_L": 0.9915,
+   "net_lift_g_per_L": 0.8288,
+   "gross_net_lift_g": 63.6,
+   "minus_dry_mass_g": 3.1,
+   "neutral_volume_L": 73.0,
+   "within_10gf_without_ballast": true
+  },
+  {
+   "case": "Sea level 20 C, 99% He, 80% fill",
+   "air_g_per_L": 1.2041,
+   "net_lift_g_per_L": 1.0273,
+   "gross_net_lift_g": 63.1,
+   "minus_dry_mass_g": 2.6,
+   "neutral_volume_L": 58.9,
+   "within_10gf_without_ballast": true
+  }
+ ],
+ "thrust_moment_arm_mm": 246.5,
+ "weight_moment_arm_mm": 175.2030685412205,
+ "forward_thrust_for_90deg_pitch_N": 0.422,
+ "pitch_trim_linear_pwm": [
+  {
+   "forward_pwm_each": 20,
+   "total_forward_N": 0.038,
+   "steady_pitch_deg": 5.2
+  },
+  {
+   "forward_pwm_each": 40,
+   "total_forward_N": 0.077,
+   "steady_pitch_deg": 10.5
+  },
+  {
+   "forward_pwm_each": 80,
+   "total_forward_N": 0.154,
+   "steady_pitch_deg": 21.4
+  },
+  {
+   "forward_pwm_each": 120,
+   "total_forward_N": 0.231,
+   "steady_pitch_deg": 33.1
+  },
+  {
+   "forward_pwm_each": 180,
+   "total_forward_N": 0.346,
+   "steady_pitch_deg": 55.0
+  },
+  {
+   "forward_pwm_each": 255,
+   "total_forward_N": 0.49,
+   "steady_pitch_deg": null
+  }
+ ],
+ "turn_trigger_geometry_level_target": [
+  {
+   "model": "delivered code: padded ROI",
+   "blob_px": 111.8,
+   "camera_to_balloon_centre_m": 1.464,
+   "gap_to_contact_m": 0.916
+  },
+  {
+   "model": "Rev C screen assumption: true box",
+   "blob_px": 171.8,
+   "camera_to_balloon_centre_m": 0.975,
+   "gap_to_contact_m": 0.427
+  }
+ ]
+}

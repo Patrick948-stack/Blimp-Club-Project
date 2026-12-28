@@ -1,0 +1,18 @@
+{
+ "repo_commit": "e08dce73b5baa01e90431d2436f0388007db6f8a",
+ "mujoco": "4.2.0",
+ "seconds": 200.0,
+ "first_contact_s_by_balloon": {
+  "balloon_orange_geom": 56.22,
+  "balloon_yellow_geom": 90.03,
+  "balloon_lime_geom": 110.83,
+  "balloon_green_geom": 130.66
+ },
+ "controller_sequence_index": 6,
+ "final_position": [
+  200.01,
+  36.374,
+  0.377,
+  3.538
+ ]
+}

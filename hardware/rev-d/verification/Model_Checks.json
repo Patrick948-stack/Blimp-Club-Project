@@ -1,0 +1,19 @@
+{
+ "neutral_hover_30s": {
+  "drift_z_m": -0.0399,
+  "pitch_deg": -0.708,
+  "model_mass_g": 92.44
+ },
+ "cg_below_envelope_centre_mm": 165.7,
+ "forward_pwm_40": {
+  "sim_pitch_deg": 6.63,
+  "hand_pitch_deg": 7.24,
+  "sim_speed_m_s": 0.75,
+  "hand_speed_m_s_flat_Cd_0p5": 1.173,
+  "note": "hand speed ignores pitch-induced lift and climb"
+ },
+ "plus_5g": {
+  "sim_climb_m_s": 0.521,
+  "hand_climb_m_s": 0.78
+ }
+}

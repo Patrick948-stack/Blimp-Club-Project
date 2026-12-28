@@ -1,0 +1,65 @@
+{
+ "c-frame-30": {
+  "filament_g": 23.28,
+  "normal_time": "3h 41m 30s",
+  "support_g": 12.78,
+  "brim_skirt_g": 0.06,
+  "part_g": 10.44,
+  "filament_usd_at_25_per_kg": 0.582,
+  "warnings": []
+ },
+ "d-frame-30": {
+  "filament_g": 23.74,
+  "normal_time": "3h 43m 58s",
+  "support_g": 13.17,
+  "brim_skirt_g": 0.06,
+  "part_g": 10.51,
+  "filament_usd_at_25_per_kg": 0.594,
+  "warnings": []
+ },
+ "d-frame-flat": {
+  "filament_g": 27.01,
+  "normal_time": "3h 58m 28s",
+  "support_g": 16.29,
+  "brim_skirt_g": 0.13,
+  "part_g": 10.59,
+  "filament_usd_at_25_per_kg": 0.675,
+  "warnings": []
+ },
+ "d-frame-60": {
+  "filament_g": 23.59,
+  "normal_time": "3h 48m 18s",
+  "support_g": 13.08,
+  "brim_skirt_g": 0.06,
+  "part_g": 10.45,
+  "filament_usd_at_25_per_kg": 0.59,
+  "warnings": []
+ },
+ "c-saddle-inverted": {
+  "filament_g": 3.71,
+  "normal_time": "36m 40s",
+  "support_g": 1.61,
+  "brim_skirt_g": 0.11,
+  "part_g": 1.99,
+  "filament_usd_at_25_per_kg": 0.093,
+  "warnings": []
+ },
+ "d-saddle-inverted": {
+  "filament_g": 3.99,
+  "normal_time": "40m 14s",
+  "support_g": 1.87,
+  "brim_skirt_g": 0.11,
+  "part_g": 2.01,
+  "filament_usd_at_25_per_kg": 0.1,
+  "warnings": []
+ },
+ "d-coupon": {
+  "filament_g": 2.79,
+  "normal_time": "21m 20s",
+  "support_g": 0.0,
+  "brim_skirt_g": 0.11,
+  "part_g": 2.68,
+  "filament_usd_at_25_per_kg": 0.07,
+  "warnings": []
+ }
+}

@@ -1,0 +1,19 @@
+ID,Category,Points,Acceptance and evidence required,Stage,Status,Evidence
+G1,Geometry and fit,8,Valid connected frame and saddle; no unexplained hard-body overlaps; four clear nominal rotor envelopes,CAD,Verified,Assembly audit and CAD check
+G2,Geometry and fit,5,Enlarged sweep with tilt and offset plus modeled deformation leaves at least 0.25 mm conservative gap on all four,CAD,Verified,Worst combined gap 0.383 mm
+G3,Geometry and fit,3,Battery travel and removal clear; no self-occlusion in checked near-field camera frustum,CAD,Verified,CAD check
+D1,Durability,8,At least 30 percent lower fine-mesh M2 displacement vs Rev B with matched 0.245 N fixture setup,Simulation,Verified,72.3% less rear displacement
+D2,Durability,5,Medium to fine peak displacement differences below 5 percent for all nominal frame loads; reactions balance,Simulation,Verified,Largest displacement change 0.87%; equilibrium checks pass
+D3,Durability,3,Soft-material double-load sensitivity and saddle static/uneven loading have documented results and limits,Simulation,Verified,Sensitivity and saddle results filed
+D4,Durability,9,Three polymer builds pass supervised unpowered proof and repeat-load test with checkpoints and no cracks or permanent set,Physical,Pending physical evidence,
+W1,Mass and trim,6,Frame and saddle PLA-equivalent volume at least 5 percent below original and no increase from Rev B, CAD,Verified,12.63 g PLA-equivalent
+W2,Mass and trim,5,Weighed structure and complete vehicle; actual site fill measured within IAR buoyancy tolerance,Physical,Pending physical evidence,
+M1,Manufacturing,6,Watertight exports; coupon and frame toolpaths built; sliced orientations and support/time tradeoff recorded,Digital fabrication,Verified,Watertight meshes and sliced builds
+M2,Manufacturing,8,Three builds repeat fit and quality; holes and bores measured; accepted cost and build time logged,Physical,Pending physical evidence,
+S1,Propulsion safety,4,Radial barriers on all four plus documented access and open axial hazard controls,CAD,Verified,Side guards and open-axial hazard controls
+S2,Propulsion safety,10,Secured propulsion passes supervised runup; actual thrust/runout/no-rub and fail-safe evidence,Physical,Pending physical evidence,
+A1,Assembly and service,5,Replaceable fasteners with accessible screw approach; battery service path and smaller packed configuration documented,CAD,Verified,Four clear driver approaches; accessible trim and removal
+A2,Assembly and service,6,Another builder can remove and reinstall saddle and battery with no damage in timed repeated trials,Physical,Pending physical evidence,
+R1,Race readiness,3,Rule trace and rerun of camera/contact sensitivity screen,Simulation,Verified,Rule trace and geometry screen
+R2,Race readiness,4,Supervised waypoint test logs true contact and passes course acceptance agreed by team,Physical,Pending physical evidence,
+B1,Engineering trade study,2,Comparable sourced benchmarks and one justified decision with fabrication-cost model,Documentation,Verified,Internal baseline and two sourced public benchmarks

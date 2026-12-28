@@ -1,0 +1,17 @@
+item,qty,description,source_or_drawing,modeled_mass_g_each,status
+1,1,"Frame, one-piece print",EF-D-210,10.65,PLA solid-volume estimate; weigh it
+2,1,"Envelope saddle, one-piece print",EF-D-220,2.10,PLA solid-volume estimate; weigh it
+3,4,"M1.6 x 5 socket head cap screw, ISO 4762",Buy,0.168,Confirm head and length on arrival
+4,4,"M1.6 hex nut, ISO 4032",Buy,0.069,Confirm 3.2 mm across flats
+5,2,Compliant envelope pad,Cut from foam,0.50,Choose adhesive that suits the envelope
+6,4,6 mm coreless motor,Club stock or kit,1.75,Measure can diameter
+7,4,"Propeller, 31 mm or smaller",Club stock or kit,0.45,Measure diameter; two rotation directions
+8,1,ESP-FLY controller with motor driver,Club stock or kit,3.20,Confirm board and pin map
+9,1,MPU6050 breakout and pad,Club stock,1.35,Kit driver board may already include an IMU
+10,1,OV2640 camera and carrier,Club stock,1.25,Not in the Seeed kit
+11,1,1S LiPo battery,Club stock or kit,10.50,Modeled 28 x 15 x 6.7 mm; check fit
+12,2,Battery strap,Cut to length,0.24,
+13,1,"Leads, camera flex, connector and divider",Club stock,2.03,
+14,1,"Envelope, 620 x 550 x 430 mm inflated",Club stock,18.00,Assumed mass and shape; largest unknown
+15,1,"Helium, about 59 to 64 L at sea level",Buy,,Fill to measured trim
+16,1,Fit coupon (per printer and filament),EF-D-310,,Process tool; does not fly

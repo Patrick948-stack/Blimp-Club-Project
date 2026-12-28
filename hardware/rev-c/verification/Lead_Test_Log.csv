@@ -1,0 +1,10 @@
+test_id,date,revision,operator,reviewer,tool_and_version,setup_or_file,expected,observed,disposition,evidence_path,next_action
+T01,,,,,,CAD fit and interference,,,,,
+T02,,,,,,Medium and fine structural reproduction,,,,,
+T03,,,,,,Rib trade study,,,,,
+T04,,,,,,Race and trim assumptions,,,,,
+P01,,,,,,Unpowered fit and clearance,,,,,
+P02,,,,,,Proof and repeated loading,,,,,
+P03,,,,,,Service and transport,,,,,
+P04,,,,,,Guarded propulsion and stop behavior,,,,,
+P05,,,,,,Lift trim and waypoint contact,,,,,

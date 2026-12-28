@@ -1,0 +1,10 @@
+part,orientation_and_support,use,total_filament_g,estimated_support_g,normal_slicer_time,example_filament_USD_at_25_per_kg
+Rev B frame,0° / organic,baseline,25.65,15.42,3h 45m 19s,0.641
+Rev B frame,Y +30° / organic,baseline,23.52,12.95,3h 40m 12s,0.588
+Rev B saddle,X 180° / organic,baseline,4.53,2.3,44m 33s,0.113
+Rev C frame,0° / rectilinear,reference,53.88,43.36,4h 49m 53s,1.347
+Rev C frame,0° / organic,layer alignment alternative,25.67,15.15,3h 45m 2s,0.642
+Rev C frame,Y +30° / organic,starting candidate,23.28,12.77,3h 41m 30s,0.582
+Rev C frame,Y +60° / organic,alternative,23.15,12.79,3h 43m 16s,0.579
+Rev C saddle,X 180° / organic,starting candidate,3.71,1.6,36m 40s,0.093
+Rev C coupon,flat / no support,coupon,1.97,0.0,15m 4s,0.049

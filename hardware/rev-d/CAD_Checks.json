@@ -1,0 +1,107 @@
+{
+  "baseline": {
+    "Board Housing.step": 6442.1980239371405,
+    "Small Battery Holder.step": 4518.266430908375
+  },
+  "rev_d_structure_mm3": 10282.59946480197,
+  "detailed_packaging": {
+    "components": 44,
+    "total_g_excluding_helium": 60.52907390651791,
+    "gondola_g": 42.52907390651791,
+    "cg_mm": [
+      -5.2148116369754005,
+      -0.047498403330271166,
+      76.2969314587795
+    ],
+    "envelope_center_mm": [
+      -6.0,
+      0,
+      251.5
+    ],
+    "total_size_xyz_mm": [
+      620.0,
+      550.0,
+      490.7085597472173
+    ],
+    "envelope_liters": 76.77528846597855,
+    "neutral_liters_at_example_density": 78.6091868915817,
+    "net_lift_gf_at_example_density": -1.4121017877144268,
+    "inferred_density_g_per_l": 0.77,
+    "battery_trim_range_mm": [
+      -6,
+      6
+    ],
+    "battery_translation_to_center_cg_x_mm": -4.526354710100362,
+    "part_masses_g": {
+      "Frame and four propeller rings": 10.649852351332697,
+      "Envelope saddle": 2.1005709850217444,
+      "M1.6 saddle screw -15.5 -1": 0.16769821584862318,
+      "M1.6 saddle nut -15.5 -1": 0.06946442669224408,
+      "M1.6 saddle screw -15.5 +1": 0.16769821584862318,
+      "M1.6 saddle nut -15.5 +1": 0.06946442669224406,
+      "M1.6 saddle screw 15.5 -1": 0.16769821584862316,
+      "M1.6 saddle nut 15.5 -1": 0.06946442669224404,
+      "M1.6 saddle screw 15.5 +1": 0.16769821584862316,
+      "M1.6 saddle nut 15.5 +1": 0.06946442669224404,
+      "ESP-FLY controller and integrated driver": 3.2,
+      "Controller components and USB connector": 0,
+      "MPU6050 breakout": 1.1,
+      "IMU insulating pad": 0.25,
+      "Battery voltage divider": 0.1,
+      "1S LiPo packaging proxy": 10.5,
+      "Battery restraint -8": 0.24,
+      "Battery restraint +8": 0.24,
+      "LiPo micro connector": 0.28,
+      "OV2640 camera carrier": 0.9,
+      "Camera barrel": 0.35,
+      "Camera lens": 0,
+      "Camera mounting pin -5.1": 0.04,
+      "Camera mounting pin +5.1": 0.04,
+      "Camera flex": 0.15,
+      "M1 right forward retention interface": 0.035,
+      "M1 right forward motor": 1.75,
+      "M1 right forward propeller": 0.45,
+      "M4 left forward retention interface": 0.035,
+      "M4 left forward motor": 1.75,
+      "M4 left forward propeller": 0.45,
+      "M2 aft up retention interface": 0.035,
+      "M2 aft up motor": 1.75,
+      "M2 aft up propeller": 0.45,
+      "M3 aft down retention interface": 0.035,
+      "M3 aft down motor": 1.75,
+      "M3 aft down propeller": 0.45,
+      "M1 wire bundle": 0.34,
+      "M4 wire bundle": 0.34,
+      "M2 and M3 wire bundle": 0.42,
+      "Battery wire bundle": 0.4,
+      "Compliant envelope patch -12": 0.5,
+      "Compliant envelope patch +12": 0.5,
+      "Helium envelope placeholder": 18.0
+    }
+  },
+  "guard_nominal_radial_gap_mm": 1.8999999999999986,
+  "propeller_sweep_intersection_mm3": {
+    "M1 right forward": {},
+    "M4 left forward": {},
+    "M2 aft up": {},
+    "M3 aft down": {}
+  },
+  "minimum_sweep_to_frame_mm": {
+    "M1 right forward": 1.845,
+    "M4 left forward": 1.845,
+    "M2 aft up": 1.9,
+    "M3 aft down": 1.9
+  },
+  "propeller_sweep_pair_intersection_mm3": {
+    "M1 right forward \u00d7 M4 left forward": 0.0,
+    "M1 right forward \u00d7 M2 aft up": 0.0,
+    "M1 right forward \u00d7 M3 aft down": 0.0,
+    "M4 left forward \u00d7 M2 aft up": 0.0,
+    "M4 left forward \u00d7 M3 aft down": 0.0,
+    "M2 aft up \u00d7 M3 aft down": 0.0
+  },
+  "camera_frustum_intersections_mm3_to_250mm": {},
+  "battery_trim_intersections_mm3": {},
+  "battery_removal_intersections_mm3": {},
+  "structure_volume_reduction_pct": 6.184637456160602
+}

@@ -1,813 +1,264 @@
-# ESP-FLY Blimp with Camera
+<p align="center"><img src="docs/images/rev-d-hero.png" width="100%" alt="ESP-FLY Rev D gondola with a gray printed frame, four guarded propellers, blue controller board and red camera board"></p>
 
-A wireless, vision-guided autonomous blimp built on two ESP32 microcontroller boards linked over **ESP-NOW** and bridged to a PC over **USB serial**. This project demonstrates a complete robotics system combining embedded firmware, real-time sensor fusion, wireless communication, and ground-station software.
+<h1 align="center">ESP-FLY</h1>
 
-**Status:** Active development | **License:** TBD | **Author:** Swarm Robotics Club
+<p align="center"><b>A small autonomous blimp that finds balloons with a camera and flies into them.</b><br>
+Built on the original platform from Lehigh’s Swarm Robotics Club. Frame design study by Patrick Mulikuza.</p>
 
----
+<p align="center">
+<a href="#play-with-it">Play with it</a> ·
+<a href="#every-frame-and-its-trade-offs">Versions</a> ·
+<a href="#test-results">Test results</a> ·
+<a href="#still-needs-work">Needs work</a> ·
+<a href="#review-the-code">Code review</a> ·
+<a href="#learn-it-in-one-hour-practices">Practices</a> ·
+<a href="#open-challenges">Challenges</a> ·
+<a href="docs/FIRMWARE_GUIDE.md">Firmware guide</a>
+</p>
 
-## Overview
+| 58% less | 1.90 mm | 12.75 g | 0 → 27 of 27 |
+|:---:|:---:|:---:|:---:|
+| front arm bending than Rev C | smallest rear propeller gap | printed frame and saddle | simulated balloon contacts after a proposed code fix |
 
-### Purpose
+> [!IMPORTANT]
+> **Rev D is the pilot version: the one to print and test first.** Every number here comes from computer models. Nothing has been printed or flown yet. See [what still needs work](#still-needs-work).
 
-This repository contains the hardware, firmware, autonomy stack, and documentation for Lehigh's autonomous robotic blimp. For competition context and participation details, see [COMPETITION.md](docs/COMPETITION.md).
+## Play with it
 
-The system addresses the unique challenges of lighter-than-air (LTA) robotics: limited payload, constrained sensing and actuation, difficult vehicle dynamics, and the need for repeatable performance under real-world conditions.
+<p align="center"><img src="docs/images/rev-d-orbit.gif" width="800" alt="Rev D gondola turning on a dark background"></p>
 
-### Key Features
+The **[interactive page](docs/index.html)** lets you turn Rev B, C and D, take them apart, bend them under load, replay the simulated flights and try three small engineering labs. GitHub shows that file as code, so open it on your own computer:
 
-- **Dual-ESP32 architecture** — Flight control board (ESP-FLY) + wireless relay board (ESP32-S3)
-- **Real-time vision tracking** — Camera-based blob detection in LAB color space with adaptive ROI locking
-- **Autonomous state machine** — Tracking → waypoint turns → search logic with proportional and gyro-damped control
-- **IMU sensor fusion** — MPU6050 accelerometer and gyroscope for stabilization and heading control
-- **Binary wireless protocol** — Deterministic fixed-size ESP-NOW packets for sub-millisecond latency
-- **Failsafe timeout** — Automatic motor shutdown (1 second) if wireless link is lost
-- **Real-time telemetry** — Live ground control with motor outputs, sensor data, battery voltage, and flight state
+1. [Open the file page](docs/index.html) and select **Download raw file**.
+2. Double-click the downloaded file. It works without internet.
 
-### System Overview
+To look at a part right here on GitHub, open the [frame](hardware/rev-d/Rev_D_Frame.stl) or [saddle](hardware/rev-d/Rev_D_Saddle.stl) and drag to turn it.
 
-![Assembled Blimp System](docs/images/blimp-assembly.png)
-*Autonomous blimp platform showing complete assembly with balloon, frame, motors, and flight control board.*
+## Every frame and its trade-offs
 
-### What This Solves
+![The original parts, Rev B, Rev C and Rev D side by side](docs/images/frame-versions.png)
 
-A robotic blimp differs fundamentally from ground robots and multirotor drones. It is buoyant, slow-moving, easily affected by air currents, and limited by extreme mass constraints. Every component must be justified by its effect on lift, stability, power consumption, and mission reliability. This project provides:
+| | Original | Rev B | Rev C | **Rev D, pilot** |
+|---|---|---|---|---|
+| **Gains** | Proven club parts, simple to print | One frame, four propeller rings | Much stiffer rear, removable saddle | Stiffer front arms, one-tool screws |
+| **Gives up** | Heaviest, rings on the front pair only | Rear bends, tight propeller room | Front arms bend, needs two tools | 0.12 g heavier than Rev C, softer saddle |
+| Rear motor bending | Not tested | 0.592 mm | **0.164 mm** | 0.165 mm |
+| Front arm bending, pull and lift | Not tested | Not tested | 0.566 mm | **0.240 mm** |
+| Saddle bending, uneven load | Not tested | Not tested | **0.280 mm** | 0.312 mm |
+| Smallest rear propeller gap | Not measured | 1.00 mm | 1.45 mm | **1.90 mm** |
+| Printed weight, from CAD | 13.59 g | 12.76 g | **12.63 g** | 12.75 g |
+| Files | [STL and STEP](hardware) | Not in this repository | [Rev C](hardware/rev-c) | [Rev D](hardware/rev-d) |
 
-- An integrated end-to-end system (hardware, firmware, autonomy, ground control)
-- Proven wireless protocol for low-latency control
-- Vision-based autonomous behavior suitable for competition
-- Extensible architecture for sensor and algorithmic improvements
-- Complete documentation for reproduction and iteration
+<details>
+<summary><b>What changed in Rev D</b></summary>
 
----
+![Rev C has flat front arms. Rev D adds a rib under each arm](docs/images/rev-d-ribs.png)
 
-## System Architecture
+1. **Ribs under the front arms.** Depth stiffens a beam far more than width does, so a narrow strip with a rib beats a wide flat one.
+2. **More room for the rear propellers.** The guard post now sits flush with the ring instead of poking inside it.
+3. **Nuts that hold themselves.** Each saddle nut sits in a six-sided pocket, so one 1.5 mm key does the job.
 
-### Three-Layer Communication Model
-
-The system consists of three cooperating layers:
-
-```
-Layer 1: Operator (PC)
-  ├─ Keyboard or Xbox controller input
-  ├─ Motor computation (20 Hz control loop)
-  └─ Live telemetry display & flight logging
-              │
-              │ USB Serial (115,200 baud)
-              │ [0x00 0xBB 0x66 0xFF] + ControlPacket
-              ↓
-Layer 2: Base Station ESP32
-  ├─ Receives commands from PC via USB serial
-  ├─ Relays to Blimp via ESP-NOW (2.4 GHz)
-  ├─ Receives telemetry from Blimp via ESP-NOW
-  └─ Streams to PC via USB serial
-              │
-              │ ESP-NOW (2.4 GHz)
-              │ 100–200 m typical range
-              ↓
-Layer 3: Blimp ESP32 (In Flight)
-  ├─ Sensors: Camera, IMU, battery ADC
-  ├─ Decision Logic: Manual or Autonomous mode
-  ├─ Motor Control: 4× PWM outputs (M1–M4)
-  └─ Telemetry: Vision, IMU, motor outputs, state
-```
-
-### Wireless & Serial Protocols
-
-**ESP-NOW (Blimp ↔ Base Station)**
-- Frequency: 2.4 GHz ISM band
-- Range: ~100–200 meters line-of-sight
-- Latency: Sub-millisecond over short distances
-- Topology: Point-to-point only
-- Reliability: Automatic ACK at link layer; no retry if lost
-
-**USB Serial (PC ↔ Base Station)**
-- Baud rate: 115,200 bits/second
-- Framing: Magic headers and footers for packet boundary detection
-- Telemetry header: `0x00 0xAA 0x55 0xFF`
-- Control header: `0x00 0xBB 0x66 0xFF`
+[Engineering report](hardware/rev-d/Engineering_Report.md) · [Seven arm designs compared](hardware/rev-d/verification/Trade_Study.csv)
 
----
-
-## Hardware
-
-### Components Overview
-
-The ESP-FLY blimp integrates the following key components:
-
-![Frame 3D Design](docs/images/frame-3d-design.png)
-*3D-printed PLA frame housing designed for minimal mass and optimal component placement.*
-
-### Bill of Materials
-
-| Component | Qty | Notes |
-|-----------|-----|-------|
-| ESP-FLY Board | 1 | Flight controller with integrated 4-channel motor PWM driver |
-| ESP32-S3 Dev Kit | 1 | Base station wireless relay (standard Arduino-compatible) |
-| OV-series Camera | 1 | 320×240 QVGA; typically OV2640 or OV5640 |
-| MPU6050 IMU | 1 | Accelerometer + gyroscope on I²C bus (address 0x68) |
-| Brushed DC Motors | 4 | 5–15V operating range |
-| LiPo Battery | 1 | 1S nominal (3.7V); 500–1000 mAh typical |
-| Resistor (10 kΩ) | 2 | Voltage divider for battery monitoring |
-| Foil Balloon | 1 | 24–36 inches; helium-filled for ~15–25g lift |
-| 3D-Printed Frame | 1 | PLA housing; CAD available in `hardware/` directory |
-| USB Cable | 1 | Micro-USB or USB-C (depending on base station variant) |
-| Propellers | 4+ | Plastic; CCW and CW matched pairs |
-
-### Motor Configuration
-
-Four motors arranged in a diamond configuration provide three degrees of freedom:
-
-```
-           Front
-         M1 (CCW) — M4 (CW)
-           Left    Right
-         M2 (CCW) — M3 (CW)
-           Rear
-
-Motor Mapping (GPIO pins):
-M1: Front Left   (GPIO 7)  — Forward + Left Yaw
-M2: Rear Left    (GPIO 4)  — Vertical thrust
-M3: Rear Right   (GPIO 3)  — Vertical thrust (opposite M2)
-M4: Front Right  (GPIO 1)  — Forward + Right Yaw
-
-Control:
-Forward/backward:  M1 + M4 (front motors together)
-Up/down:           M2 − M3 (rear motors opposite)
-Yaw rotation:      M1 − M4 (front motors opposite) + gyro damping
-```
-
-### GPIO Pinout (Blimp ESP32)
-
-| GPIO | Function | Purpose | Connected To |
-|------|----------|---------|--------------|
-| 1 | Motor M4 PWM | Front-right motor | Motor driver |
-| 2 | ADC input | Battery voltage | Resistive divider |
-| 3 | Motor M3 PWM | Rear-right motor | Motor driver |
-| 4 | Motor M2 PWM | Rear-left motor | Motor driver |
-| 5 | I²C SDA | IMU data | MPU6050 |
-| 6 | I²C SCL | IMU clock | MPU6050 |
-| 7 | Motor M1 PWM | Front-left motor | Motor driver |
-| 10 | XCLK | Camera clock | OV-series camera |
-| 13 | PCLK | Pixel clock | OV-series camera |
-| 21 | GPIO output | Status LED (optional) | LED + resistor |
-| 38 | VSYNC | Frame sync | OV-series camera |
-| 39 | SIOC | Camera I²C clock | OV-series camera config |
-| 40 | SIOD | Camera I²C data | OV-series camera config |
-| 47 | HREF | Row sync | OV-series camera |
-| 11–18, 48 | Camera data | Pixel data (Y0–Y7) | OV-series camera |
-
----
-
-## Installation & Setup
-
-### Prerequisites
-
-**For firmware development:**
-- Arduino IDE 1.8.x or 2.x
-- ESP32 board definitions (Espressif Arduino core 2.0+)
-- Libraries: Adafruit MPU6050, Adafruit Sensor
-
-**For ground control:**
-- Python 3.8+
-- Packages: `pyserial`, `pygame`
-- Optional: `opencv-python` for calibration tools
-
-### Step-by-Step Setup
-
-#### 1. Determine MAC Addresses
-
-Each ESP32 has a unique 48-bit MAC address. You need both your blimp board's MAC and base station board's MAC.
-
-**Create a sketch to read MAC addresses:**
-
-```cpp
-#include <WiFi.h>
-
-void setup() {
-  Serial.begin(115200);
-  delay(1000);
-  
-  WiFi.mode(WIFI_STA);
-  uint8_t mac[6];
-  WiFi.macAddress(mac);
-  
-  Serial.println("\n=== MAC Address ===");
-  Serial.print("MAC: ");
-  for (int i = 0; i < 6; i++) {
-    if (mac[i] < 0x10) Serial.print("0");
-    Serial.print(mac[i], HEX);
-    if (i < 5) Serial.print(":");
-  }
-  Serial.println();
-}
-
-void loop() { delay(1000); }
-```
-
-**For each board:**
-1. Connect board to PC via USB
-2. Upload the sketch
-3. Open Serial Monitor (115,200 baud)
-4. Record the MAC address (format: `68:EE:8F:50:28:58`)
-5. Label the board clearly (BLIMP or BASE STATION)
-
-**Expected output:**
-```
-=== MAC Address ===
-MAC: 68:EE:8F:50:28:58
-```
-
-#### 2. Update Firmware Configuration
-
-Convert MAC addresses to hex array format: `68:EE:8F:50:28:58` → `{0x68, 0xEE, 0x8F, 0x50, 0x28, 0x58}`
-
-**Update blimp firmware (`examples/blimp/blimp.ino` line 60):**
-```cpp
-uint8_t baseStationAddress[] = {0x68, 0xEE, 0x8F, 0x50, 0x28, 0x58};  // Your base station MAC
-```
-
-**Update base station firmware (`examples/base_station/base_station.ino` line 15):**
-```cpp
-uint8_t blimpAddress[] = {0x30, 0x30, 0xF9, 0x17, 0xFB, 0x8C};  // Your blimp MAC
-```
-
-#### 3. Configure Serial Port
-
-The ground control software needs to know which USB port your base station board uses.
-
-**Find your serial port:**
-
-macOS:
-```bash
-ls /dev/tty.usbmodem* /dev/tty.usbserial*
-```
-
-Windows: Device Manager → Ports (COM & LPT)
-
-Linux:
-```bash
-ls /dev/ttyUSB* /dev/ttyACM*
-```
-
-**Update `base_station.py` line 13:**
-```python
-SERIAL_PORT = "/dev/tty.usbmodem14201"  # macOS example
-# or
-SERIAL_PORT = "COM9"  # Windows example
-# or
-SERIAL_PORT = "/dev/ttyUSB0"  # Linux example
-```
-
-#### 4. Flash Blimp Firmware
-
-1. Connect blimp board to PC via USB
-2. Arduino IDE: Select Board → ESP32-S3 Dev Module (or your variant)
-3. Arduino IDE: Select Port → Your USB port
-4. Open `examples/blimp/blimp.ino`
-5. Click Upload (Ctrl+U)
-6. Wait for "Upload complete"
-7. Open Serial Monitor (115,200 baud) to verify
-
-**Expected output:**
-```
-[MODE] MANUAL | [STATE] MANUAL | [MOTORS] M1: 0 | M2: 0 | M3: 0 | M4: 0
-```
-
-#### 5. Flash Base Station Firmware
-
-1. Disconnect blimp board
-2. Connect base station board to PC via USB
-3. Arduino IDE: Select Port → New USB port
-4. Open `examples/base_station/base_station.ino`
-5. Click Upload
-6. Open Serial Monitor to verify
-
-#### 6. Calibrate Camera Color Mask
-
-Camera blob detection requires tuning LAB color-space thresholds for your target color and lighting.
-
-**Flash calibration firmware to blimp:**
-1. Open `examples/calibrate/calibrate.ino`
-2. Upload to blimp board
-
-**Run calibration tool:**
-```bash
-python examples/calibrate/calibrate.py
-```
-
-**Interactive adjustment:**
-- `1` / `Q`: Decrease / increase L_min
-- `2` / `W`: Decrease / increase L_max
-- `3` / `E`: Decrease / increase A_min
-- `4` / `R`: Decrease / increase A_max
-- `5` / `T`: Decrease / increase B_min
-- `6` / `Y`: Decrease / increase B_max
-
-**Goal:** White overlay exactly covers target color, nothing else.
-
-**Update thresholds in `src/Vision.h` line 93:**
-```cpp
-static constexpr LabThreshold THRESHOLD_BLIMP = {L_min, L_max, A_min, A_max, B_min, B_max};
-```
-
-**Re-flash main firmware:**
-1. Open `examples/blimp/blimp.ino`
-2. Upload to blimp board
-
-#### 7. Test Communications
-
-Before first flight, verify all three layers are communicating.
-
-**Connect hardware:**
-1. Power blimp board with battery (no propellers!)
-2. Connect base station board to PC via USB
-3. Open terminal and navigate to project folder
-
-**Start ground control:**
-```bash
-source venv/bin/activate  # if using Python 3.12 venv
-python base_station.py
-```
-
-**Verify telemetry output:**
-```
-Connected to Base Station on /dev/tty.usbmodem14201
-[TELEMETRY] Motors: [0, 20, 0, 0] || Vision: CX: 0 CY: 0 || IMU: AX: -0.1 AY: -0.2 || Batt: 4.15V | State: MANUAL
-```
-
-**Test keyboard input (optional):**
-1. Click pygame window to give it focus
-2. Press `W` — motors should increase
-3. Press `M` — toggle between MANUAL and AUTONOMOUS modes
-
-**Stop test:**
-- Press Ctrl+C in terminal
-- Disconnect base station board
-- Disconnect battery from blimp
-
----
-
-## Usage
-
-### Manual Flight
-
-1. Start ground control:
-   ```bash
-   python base_station.py
-   ```
-
-2. Click the pygame window to give it keyboard focus
-
-3. Control with keyboard:
-   - `W`: Forward (increase M1, M4)
-   - `A`: Turn left (increase M4)
-   - `D`: Turn right (increase M1)
-   - `Q`: Vertical counter-clockwise (increase M3)
-   - `E`: Vertical clockwise (increase M2)
-   - `M`: Toggle MANUAL ↔ AUTONOMOUS mode
-   - `Ctrl+C`: Stop and shut down
-
-4. Alternative: Connect Xbox controller (auto-detected)
-   - Left stick Y: Forward / backward
-   - Left stick X: Left / right steering
-   - Right stick Y: Up / down
-   - A button: Toggle mode
-
-### Autonomous Flight
-
-1. Start ground control
-2. Press `M` to switch to AUTONOMOUS mode
-3. Observe flight state in telemetry:
-   - **MANUAL:** Responding to keyboard/controller
-   - **TRACKING:** Target visible, adjusting to center it
-   - **TURNING:** Target close, executing waypoint turn
-   - **SEARCHING:** No target visible (search pattern commented out)
-
-**Tuning autonomous behavior:**
-- Overshoot in yaw tracking? Reduce `YAW_GAIN_PER_DEG` in `StateMachine.h`
-- Sluggish tracking? Increase the gain
-- Jerky turns? Adjust `TURN_KP` and `TURN_KD`
-
-### Post-Flight Analysis
-
-Flight telemetry is logged to `flight.log` (timestamped, human-readable).
+</details>
+
+<details>
+<summary><b>What changed in Rev C</b></summary>
+
+![Rendered orbit of the Rev C gondola showing the rear ribs, motor guards, electronics, and saddle](docs/images/rev-c-orbit.gif)
+
+I moved the aft motor bank 3 mm forward, added two ribs to stiffen its load path, widened the clearances around the propellers, and replaced the saddle pins with removable screw hardware.
+
+| Measure | Rev B | Rev C |
+|---|---:|---:|
+| Rear mount movement under a simulated 0.245 N upward load | 0.592 mm | **0.164 mm** |
+| Minimum nominal rotor-to-frame clearance in CAD | 1.00 mm | **1.45 mm** |
+| Printed frame and saddle, CAD estimate | 12.76 g | **12.63 g** |
+
+The removable hardware adds about 0.4 g to the estimated assembled dry mass. The minimum clearance in the combined tolerance and deflection screen was 0.383 mm. The 30° organic-support slice used 23.3 g of estimated filament, compared with 53.9 g for Rev C sliced flat with rectilinear supports. [Engineering report](hardware/rev-c/Engineering_Report.md)
+
+- [Structural results](hardware/rev-c/verification/Structural_Cases.csv) — 18 recorded CalculiX cases across mesh, load, and geometry comparisons.
+- [Assembly audit](hardware/rev-c/verification/Assembly_Final.json) — 946 component pairs screened.
+- [Rotor clearance screen](hardware/rev-c/verification/Combined_Clearance.json) and [waypoint approach screen](hardware/rev-c/verification/Waypoint_Approach.csv) — geometric and simulated checks.
+- [Engineering report](hardware/rev-c/Engineering_Report.md#benchmarks) — comparisons with Rev B, MochiSwarm, and the ARC kit, with scope and evidence identified for each.
+- [Evidence scorecard](hardware/rev-c/verification/Scorecard.csv) and [test log](hardware/rev-c/verification/Lead_Test_Log.csv) — 58/58 digital points and 58/100 overall at handoff. The remaining 42 points require physical evidence.
+
+</details>
+
+## Test results
+
+<p align="center"><img src="docs/images/rev-d-bend.gif" width="800" alt="The same load bends the Rev C arm 0.566 mm and the Rev D arm 0.240 mm"></p>
+
+**What you are looking at:** the same push on both frames, with the movement drawn 30 times larger. White parts move most. On Rev C the whole ring swings. On Rev D it barely does. That matters because a bent arm points its motor the wrong way.
+
+![Bending and propeller gap for Rev B, C and D](docs/images/rev-d-versions.png)
+
+For scale, a credit card is about 0.76 mm thick.
+
+**The code matters more than the frame.** The club’s current code climbs over the balloon and turns too early. A proposed fix flies into it.
+
+<p align="center"><img src="docs/images/rev-d-flight.gif" width="800" alt="Simulated flight. The current code passes over the balloon and the proposed fix touches it"></p>
+
+**What you are looking at:** a side view of one flight. The club’s current code can push up but never down, so it sails over the balloon. The proposed code steers both ways and keeps going until it touches.
+
+![Simulated balloon contacts out of 27 for four versions of the code](docs/images/rev-d-contacts.png)
+
+Each block is one simulated flight. We added the fixes one at a time to see which one did the work.
+
+<details>
+<summary><b>How the tests were done, and their limits</b></summary>
+
+- **Bending:** CalculiX, with the same loads and mesh size for both frames. The solver was first checked against beam theory and landed within 1%. [Structural cases](hardware/rev-d/verification/Structural_Cases.csv)
+- **Flight:** the club’s real flight-control code flying a MuJoCo blimp. Camera, drag and motor power were estimates. [27 flights per version](hardware/rev-d/verification/single.csv)
+- **Trying to break it:** the fix survived weaker motors, lost camera frames and 150 ms of delay. It failed with 5 g of extra lift. [Stress tests](hardware/rev-d/verification/robust.csv) · [Lift sweep](hardware/rev-d/verification/trim_sweep.csv)
+- **Is the test any good?** We reversed the up and down steering on purpose, and the simple test still passed 18 of 27 flights. A tougher test with nine balloon heights caught the bug, and the real fix passed all 54 flights. [See how](docs/CODE_REVIEW.md#is-the-test-any-good)
+- **Main limit:** the fix was tuned in the same simulator that tested it, so 27 of 27 is a good sign and not proof. It also has not finished a full course.
+
+</details>
+
+## Still needs work
+
+The pilot scores **58 out of 100** on the project’s own [scorecard](hardware/rev-d/verification/SCORECARD.csv). The other 42 points need real prints, measurements and flights.
+
+**Fix in code**
+
+| What | Why it matters | Done when |
+|---|---|---|
+| **Finish a full course** | No code version has touched all the balloons in 40 simulated tries. | 4 of 5 new simulated runs finish. |
+| **Turn after contact, not before** | The club's current code turns too early and missed all 27 simulated flights. The proposed fix is not reviewed or on the blimp yet. | The firmware lead reviews it, then 8 of 10 tethered tries make contact. |
+| **Correct the up and down aim scale** | One line in blimp.ino divides by the picture width instead of its height, so vertical aim is 25% too weak. No test here can detect it yet. | The line is changed and a new test shows the difference. |
+| **Cope with small lift errors** | The proposed code only works from about 5 g heavy to 2 g light. | It makes contact from 8 g heavy to 8 g light. |
+
+**Print and test**
+
+| What | Why it matters | Done when |
+|---|---|---|
+| **Print the fit coupon** | Nut pockets and motor holes exist only in CAD. | A real nut, screw and motor fit. |
+| **Prove the strength** | Nobody has loaded a printed frame. Stress where the ribs meet the deck is still uncertain. | Three prints pass the hanging-weight test. |
+| **Stop tethers reaching the propellers** | The rings are open at the front and back. One simulated tether got in. | A power-off pull test passes, with a cover if needed. |
+
+**Measure**
+
+| What | Why it matters | Done when |
+|---|---|---|
+| **Motor thrust and direction** | Thrust is assumed. All four motors together could sit right at the 100 g rule limit. | Thrust is measured at five power levels and each direction is confirmed. |
+| **Envelope size and weight** | 76.8 L and 18 g are assumptions, and a full fill is too light for the rules. | Both are measured and the blimp is trimmed to between 0 and 5 g heavy. |
+| **Nose-up tilt** | The motors sit well below the envelope, so pushing forward lifts the nose. | Tilt is measured at three power levels. |
+
+Full list with owners: [open risks](hardware/rev-d/OPEN_RISKS.md). Steps for the lab: [print and bench plan](hardware/rev-d/BENCH_AND_PRINT_PLAN.md).
+
+## Review the code
+
+Some of this code was written with AI help, so it needs a careful human review. The **[code review guide](docs/CODE_REVIEW.md)** is written for club members who have never seen it. For each change it shows the code before and after, explains it in plain words, gives you the question an experienced engineer would ask, and links to something to learn from.
+
+You can run every flight test on your own computer. This is the main one, from the main folder after [setup](docs/CODE_REVIEW.md#run-the-tests-yourself):
 
 ```bash
-# View raw log
-cat flight.log
-
-# Replay with dashboard (if implemented)
-python blimp_dashboard.py flight.log
+simenv/bin/python sim/run_batch.py single --procs 4
 ```
 
----
+![The proposed fix makes contact at every balloon height, while the same code with a bug fails at most of them](docs/images/test-catches-bug.png)
 
-## Project Structure
+A passing test only means something if broken code fails it. That is the main idea in the guide.
 
-```
-ESP-FLY-BLIMP-WITH-CAM/
-├── README.md                       # Technical setup and codebase documentation
-├── library.properties              # Arduino library metadata
-│
-├── src/                            # Firmware library (Arduino)
-│   ├── Vision.h / Vision.cpp       # Camera, blob detection, LAB thresholding
-│   ├── IMU.h / IMU.cpp             # MPU6050 accelerometer/gyroscope
-│   ├── motor.h / motor.cpp         # Motor output data structure
-│   ├── BatteryMonitor.h / .cpp     # Battery voltage sensing
-│   └── StateMachine.h / .cpp       # Autonomous tracking/turning logic
-│
-├── examples/                       # Sketch examples
-│   ├── blimp/blimp.ino             # Main flight firmware
-│   ├── base_station/base_station.ino  # Relay firmware
-│   └── calibrate/                  # Camera calibration tools
-│       ├── calibrate.ino
-│       ├── calibrate.py
-│       └── visionBase.ino
-│
-├── hardware/                       # 3D CAD models
-│   ├── Board Housing.step / .stl
-│   └── Small Battery Holder.step / .stl
-│
-├── base_station.py                 # Ground control software (PC)
-├── base_station_GUI.py             # GUI variant (WIP)
-├── blimp_dashboard.py              # Post-flight analysis tool
-├── flight.log                      # Generated at runtime
-│
-└── docs/                           # Documentation & resources
-    ├── COMPETITION.md              # Competition details and guidelines
-    └── images/
-        ├── blimp-assembly.png      # Assembled blimp system
-        ├── frame-3d-design.png     # 3D frame CAD rendering
-        ├── IMG_7263.HEIC           # Project photos
-        ├── IMG_7264.HEIC
-        └── IAR_LARC2026.pdf        # Official LARC IAR rulebook
-```
+## Learn it in one-hour practices
 
-### Key Components
+Each practice builds one skill, takes an hour or less, and ends with something to record and usually a graph. All the software is free. **[Open the practice guide](docs/PRACTICES.md)** for steps, videos and articles.
 
-**Vision.h / Vision.cpp**
-- Real-time camera capture and blob detection
-- LAB color-space thresholding (tunable via calibration)
-- Flood-fill algorithm for connected component analysis
-- ROI (region of interest) locking for next-frame prediction
+<details>
+<summary><b>See all 14 practices</b></summary>
 
-**IMU.h / IMU.cpp**
-- MPU6050 accelerometer and gyroscope interface
-- I²C communication at 0x68
+| | Practice | Skill | Tool | Time |
+|---|---|---|---|---:|
+| T01 | Read a real design | CAD inspection | FreeCAD | 45 min |
+| T02 | Predict before you simulate | Beam theory | This page and any spreadsheet | 45 min |
+| T03 | Prove the solver tells the truth | Finite element analysis | Gmsh and CalculiX | 60 min |
+| T04 | Compare two designs fairly | Matched comparison | CalculiX | 45 min |
+| T05 | Design your own arm | Parametric CAD and trade studies | CadQuery, Gmsh and CalculiX | 60 min |
+| T06 | Slice it three ways | Design for 3D printing | PrusaSlicer | 45 min |
+| T07 | Make it float | Buoyancy and error limits | This page and any spreadsheet | 45 min |
+| T08 | Tame the wobble | Feedback control | This page | 45 min |
+| T09 | Fly the real code in a simulator | Robot simulation | MuJoCo | 60 min |
+| T10 | Break it on purpose | Robustness testing | MuJoCo | 60 min |
+| T11 | Measure a real print | Metrology | Calipers and the lab printer | 60 min |
+| T13 | Review the flight code | Code review | Any browser or editor | 45 min |
+| T14 | Catch a bug on purpose | Test review | MuJoCo | 60 min |
+| T15 | Tell the story | Technical communication | Any editor | 45 min |
 
-**StateMachine.h / StateMachine.cpp**
-- Autonomous state machine (TRACKING → TURNING → SEARCHING)
-- Proportional control with gyro-based damping
-- Waypoint turn logic with heading integration
-- Tunable gains and thresholds
+</details>
 
-**blimp.ino**
-- Orchestrates sensors, decision logic, motor control
-- 100+ Hz real-time control loop
-- Failsafe timeout (1000 ms)
-- Telemetry packing and ESP-NOW transmission
+## Open challenges
 
-**base_station.ino**
-- USB ↔ ESP-NOW bridge
-- Command framing and relaying
-- Telemetry buffering and serial output
+Nobody has solved these in this project yet. Pick one.
 
-**base_station.py**
-- PC ground control interface
-- Keyboard/controller input handling
-- Motor computation (20 Hz control loop)
-- Telemetry reception (background thread)
-- Live status display and flight logging
+| Challenge | Level | Today | Goal |
+|---|---|---|---|
+| **Finish a course** | Hard | 0 of 40 simulated runs complete all balloons. | Finish the four-balloon course in 4 of 5 new seeds. |
+| **Survive extra lift** | Medium | The proposed code only works from about -5 to +2 g. | Touch the balloon at every setting from -8 to +8 g. |
+| **Cut the support waste** | Medium | 13.2 of 23.7 g of frame filament is support. | Get below 10 g of support without adding weight to the frame. |
+| **Win back the saddle** | Medium | Rev D's saddle bends 11% more than Rev C's under an uneven load. | Match 0.280 mm and keep the one-tool screws. |
+| **Close the propeller face** | Hard | The rings are open at the front and back. A tether got in during one simulation. | Design a light cover, then estimate its weight and blocked area. |
+| **Calm the stress corner** | Hard | Peak stress where the rib meets the deck still changes with the mesh. | Add a rounded corner and show the stress settles within 5%. |
 
----
+## Rev D files
 
-## Technical Reference
+| Use | Files |
+|---|---|
+| **Print** | [Fit coupon, print first](hardware/rev-d/Rev_D_Fit_Coupon.stl) · [Frame STL](hardware/rev-d/Rev_D_Frame.stl) · [Saddle STL](hardware/rev-d/Rev_D_Saddle.stl) · [Frame 3MF](hardware/rev-d/Rev_D_Frame_Orientation.3mf) · [Saddle 3MF](hardware/rev-d/Rev_D_Saddle_Orientation.3mf) |
+| **Build** | [Drawings, 8 sheets](hardware/rev-d/ESP_FLY_Rev_D_Drawings_and_Specifications.pdf) · [Parts list](hardware/rev-d/BOM.csv) |
+| **Edit** | [STEP files](hardware/rev-d/Rev_D_STEP_Files.zip) · [CadQuery source](hardware/rev-d/build_blimp.py) |
+| **Code** | [Proposed flight code](firmware_proposal/StateMachine.cpp) · [Flight simulator](sim/blimp_sim.py) |
+| **Check** | [Engineering report](hardware/rev-d/Engineering_Report.md) · [Test register](hardware/rev-d/verification/TEST_REGISTER.csv) · [All results](hardware/rev-d/verification) |
 
-### Wireless Packet Structures
+## How the system fits together
 
-**TelemetryPacket (Blimp → Base Station, ~100+ Hz):**
-```cpp
-typedef struct __attribute__((packed)) {
-  uint16_t cx, cy;          // Blob center (pixels)
-  uint16_t w, h;            // Blob bounding box (pixels)
-  uint32_t pixels;          // Blob pixel count
-  float ax, ay, az;         // Acceleration (m/s²)
-  float tz;                 // Gyro Z (rad/s)
-  int16_t m1, m2, m3, m4;   // Motor PWM values (0–255)
-  float yawError;           // Yaw error (degrees)
-  float battVoltage;        // Battery voltage (volts)
-  uint8_t state;            // Flight state (MANUAL/TRACKING/TURNING/SEARCHING)
-} TelemetryPacket;          // ~60 bytes
+```mermaid
+flowchart LR
+    CAM["Camera and IMU"] --> FLIGHT["ESP-FLY flight controller"]
+    FLIGHT --> MOTORS["Four motor outputs"]
+    FLIGHT <-->|ESP-NOW| RELAY["ESP32-S3 relay"]
+    RELAY <-->|USB serial| PC["Ground station"]
 ```
 
-**ControlPacket (PC → Blimp, ~20 Hz):**
-```cpp
-typedef struct __attribute__((packed)) {
-  int16_t motors[4];        // Commanded motor values (0–255)
-  uint8_t mode;             // Control mode (MANUAL or AUTONOMOUS)
-} ControlPacket;            // 9 bytes
-```
+The race objective is to make physical contact with tethered balloon waypoints in order. The flight code uses onboard vision to estimate target position. The virtual approach study tracks predicted contact separately from the camera-area trigger. [Competition reference](docs/COMPETITION.md) · [Flight sketch](examples/blimp/blimp.ino) · [Firmware and operations guide](docs/FIRMWARE_GUIDE.md)
 
-### Motor Control
+<details>
+<summary><b>Open setup and calibration resources</b></summary>
 
-Motors are driven via PWM on GPIO pins 1, 3, 4, 7. Values range from 0 (off) to 255 (full speed).
+- [Arduino setup and flashing](docs/FIRMWARE_GUIDE.md#installation--setup)
+- [Camera color calibration](docs/FIRMWARE_GUIDE.md#6-calibrate-camera-color-mask)
+- [Motor mapping and GPIO source](examples/blimp/blimp.ino)
+- [Ground-station interface](docs/ground-control-ui/README.md)
+- [Troubleshooting guide](docs/FIRMWARE_GUIDE.md#troubleshooting)
 
-**All motor outputs are constrained to [0, 255]** to prevent over-current and ensure predictable behavior.
+The operating guide covers the original hardware build. Confirm the active firmware’s pin assignments and actual motor directions before testing Rev D.
 
-### Failsafe Behavior
+</details>
 
-If no control packet is received for 1000 ms:
-1. Set failsafe flag
-2. Force all motor outputs to zero
-3. Motors immediately lose thrust
+## Tools I intend to learn
 
-**Rationale:** Lost wireless link is a critical failure. Automatic motor shutdown is safer than continuing on stale commands.
+| Tool | What I plan to learn and verify |
+|---|---|
+| [FreeCAD](https://www.freecad.org/download/) | Inspect the assembly, measure critical fits, and compare CAD with as-printed parts. |
+| [CadQuery](https://cadquery.readthedocs.io/en/latest/quickstart.html) | Change the frame parametrically and document why I selected one geometry over another. |
+| [Gmsh](https://gmsh.info/) and [CalculiX](https://anaconda.org/conda-forge/calculix) | Create and refine a mesh, replay the aft-thrust case, and verify load and reaction balance. |
+| [PrusaSlicer](https://www.prusa3d.com/p/prusaslicer/) and [Lehigh Design Labs](https://designlabs.lehigh.edu/design-labs-wilbur/3d-printing) | Compare support strategies, print a fit coupon, and record first-article measurements. |
+| [uv](https://docs.astral.sh/uv/getting-started/installation/) | Run the shared Python CAD and analysis scripts with reproducible dependencies. |
+| [Arduino IDE / Arduino-ESP32](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html) | Build and flash the test firmware, then verify motor mapping, telemetry, and command-loss behavior under lab supervision. |
+| [MochiSwarm / MuJoCo](https://github.com/TongshuWu1/mochi-swarm-sim) | Reproduce a simulated waypoint approach and compare true contact with the vision trigger. |
 
-### Vision System (LAB Color Space)
+## Roadmap
 
-Camera frames are converted from RGB565 to LAB color space:
-- **L (Lightness):** 0–100 (independent of color)
-- **A (Green–Red axis):** Negative = green, Positive = red
-- **B (Blue–Yellow axis):** Negative = blue, Positive = yellow
+- [x] Model the frame and assembly, and release Rev C engineering drawings for prototype review.
+- [x] Run digital fit, structural, and print-process screens.
+- [x] Release Rev D, the pilot version, with stiffer arms, simulated flights and one-hour practices.
+- [ ] Reproduce the arm and rear-load cases independently and print the fit coupon.
+- [ ] Verify printed fits and fastener retention, then run supervised propulsion and waypoint tests.
+- [ ] Finish a full simulated course, then a real one.
+- [ ] **Up next — Yo Ava.**
 
-**Why LAB?** Lighting changes affect L but not A and B, making the system robust to shadows and ambient light variations.
+## Project credit and local files
 
-**Tuning via calibration:**
-1. Flash `calibrate.ino` to blimp
-2. Run `calibrate.py` on PC
-3. Adjust thresholds interactively until white overlay matches target color
-4. Copy resulting struct into `Vision.h` line 93
-5. Re-flash main firmware
+Lehigh’s **Swarm Robotics Club** developed the original platform and firmware. **Patrick Mulikuza** owns the Rev B, Rev C and Rev D design study and is documenting its independent verification.
 
-**Default threshold (reddish-orange target):**
-```cpp
-{L: 20–60, A: 10–50, B: 1–30}
-```
-
-### Battery Voltage Monitoring
-
-**Hardware setup:**
-- Voltage divider: Vbat → 10kΩ resistor → GPIO 2 → 10kΩ resistor → GND
-- Divider output = Vbat / 2 (approximately)
-
-**Software formula:**
-```cpp
-float adcVoltage = (float)rawADC / 4095.0 * 3.3;  // 12-bit ADC
-float battVoltage = adcVoltage * 2.0;              // Undo 2:1 divider
-```
-
-**Low-battery threshold:** 3.3V (storage-safe level for 1S LiPo). Stop flying and recharge immediately to avoid permanent cell damage.
-
----
-
-## Development
-
-### Building from Source
-
-**Compile firmware (Arduino IDE):**
-1. Open `examples/blimp/blimp.ino`
-2. Tools → Board → ESP32-S3 Dev Module
-3. Tools → Port → Select your USB port
-4. Sketch → Verify (Ctrl+R) to compile
-5. Sketch → Upload (Ctrl+U) to upload
-
-**Run ground control:**
-```bash
-python base_station.py
-```
-
-### Code Conventions
-
-**C++ Firmware:**
-- CamelCase for classes, snake_case for functions/variables
-- ALL_CAPS for constants
-- `#ifndef` guards in headers
-
-**Python Ground Control:**
-- snake_case for functions and variables
-- ALL_CAPS for constants
-- Thread-safe shared data protected by locks
-
-**Arduino Sketches:**
-- Minimal logic; mostly calls to library functions
-- `setup()`: Initialization only
-- `loop()`: Main real-time loop
-
-### Known Limitations
-
-- **No integral/derivative control:** Only proportional gains (P control). Adding PID could improve steady-state tracking.
-- **No compass:** Gyro integration for heading; drifts over time. External compass (HMC5883L) would help.
-- **No altitude sensor:** No barometer or rangefinder. Altitude control is indirect via motor thrust.
-- **Search pattern incomplete:** Wiggle-search logic is commented out. Blimp won't actively search for lost targets.
-- **No obstacle avoidance:** Operator must avoid obstacles. No lidar, sonar, or distance sensors.
-- **Single target tracking:** Vision system tracks one blob. Multiple similar objects cause jitter.
-- **Manual color calibration:** Color thresholds must be tuned for each lighting condition.
-
-### Future Enhancements
-
-1. Add compass for absolute heading reference
-2. Implement active search pattern (wiggle, spiral, grid)
-3. Add PID control for smoother tracking
-4. Implement obstacle detection (ultrasonic or TOF)
-5. Add altitude hold (barometer + controller)
-6. Improve telemetry display (web dashboard or enhanced GUI)
-7. Add onboard logging (SD card)
-8. Implement multi-blimp coordination
-
----
-
-## Troubleshooting
-
-### No Telemetry Received
-
-1. **Verify MAC addresses:**
-   - Run MAC-detection sketch to confirm actual addresses
-   - Blimp firmware must have base station's MAC
-   - Base station firmware must have blimp's MAC
-
-2. **Check power:**
-   - Is blimp board powered on?
-   - Is base station board powered on?
-
-3. **Check serial connection:**
-   - Is base station connected to PC via USB?
-   - Test serial port with dedicated terminal at 115,200 baud
-
-4. **Update serial port in code:**
-   - Confirm `SERIAL_PORT` in `base_station.py` line 13 is correct
-
-5. **Re-flash firmware:**
-   - Upload may be incomplete. Try flashing again.
-   - Verify correct board and port are selected.
-
-### Motors Not Responding to Keyboard
-
-1. **Click pygame window** to give it keyboard focus
-
-2. **Check mode:**
-   - Press `M` to ensure MANUAL mode is active
-   - In AUTONOMOUS mode, keyboard is ignored
-
-3. **Verify telemetry:**
-   - Check that motors show non-zero values in status
-   - If all zeros, firmware may not receive control packets
-
-### Camera Not Detecting Target
-
-1. **Check lighting:**
-   - Camera needs reasonable ambient light
-   - Point camera at target in good lighting
-
-2. **Run calibration:**
-   - Flash `calibrate.ino`, run `calibrate.py`
-   - Verify LAB threshold captures target color
-
-3. **Test with different target:**
-   - Try solid-colored paper or object (no reflections or patterns)
-
-### Blimp Spirals or Oscillates
-
-1. **Check propeller directions:**
-   - Wrong direction causes uncontrollable yaw
-   - Swap propeller or reverse motor direction
-
-2. **Increase gyro damping:**
-   - If spinning wildly, increase `STRAIGHT_KD` in `blimp.ino` (line 47)
-   - Start at `STRAIGHT_KD = 50` and increase as needed
-
-3. **Check motor balance:**
-   - Manually spin each motor; should rotate at roughly same speed for same PWM
-   - Replace motor if damaged
-
-### Wireless Link Keeps Timing Out
-
-1. **Check ESP-NOW channel:**
-   - Both boards should be on channel 1 (hardcoded)
-   - Heavy 2.4 GHz interference may cause drops
-
-2. **Optimize antenna placement:**
-   - Keep antennas facing each other, away from metal
-   - Don't block PCB-printed antenna
-
-3. **Check power supply:**
-   - Noisy power supply can cause radio dropouts
-   - Try different battery or add capacitor across power pins
-
-4. **Check serial connection:**
-   - Base station USB connection may be loose
-   - Reconnect USB cable or try different port
-
-### PC Serial Port Not Found
-
-1. **Identify port:**
-   - macOS: `ls /dev/tty.usb*`
-   - Windows: Device Manager → Ports
-   - Linux: `ls /dev/ttyUSB*`
-
-2. **Update code:**
-   - Edit `base_station.py` line 13 with correct port
-
-3. **Check for conflicts:**
-   - Close Arduino IDE, serial monitors, other instances of `base_station.py`
-   - Port may be locked by another application
-
-4. **Test with external serial monitor:**
-   - Verify port works at 115,200 baud before running ground control
-
----
-
-## Safety & Legal
-
-### Safety Warnings
-
-**Propeller and Motor Safety**
-- Brushed DC motors spin propellers at high speed (>5000 RPM potential)
-- Never operate with hands, hair, or loose clothing near propellers
-- Always remove propellers before working on motors
-- Test motors in protective enclosure before full assembly
-
-**Battery Safety**
-- 1S LiPo batteries require careful handling
-- Never short terminals (fire/explosion risk)
-- Never over-discharge below 3.0V (permanent cell damage)
-- Charge and store in fireproof container
-- If battery puffs up, dispose safely (do not throw in trash)
-
-**Autonomous Flight Safety**
-- Ensure flight area is clear of obstacles, people, power lines
-- Do not fly in cluttered indoor spaces
-- Do not fly near open flames or flammable materials
-- Always have way to immediately shut down (remove battery)
-- Switch to manual mode if unexpected behavior occurs
-
-**Wireless Communication**
-- ESP-NOW is unencrypted on open 2.4 GHz band
-- Any ESP32 in range can potentially intercept communications
-- Do not use for safety-critical applications
-- Hobby and research use only
-
-### Legal Considerations
-
-- Check local regulations for unmanned aerial vehicles (UAVs)
-- You are responsible for any damage or injury caused by the blimp
-- Respect open-source library licenses (Adafruit, Espressif)
-- Unintentional interference may affect nearby WiFi or Bluetooth devices
-
-### Pre-Flight Checklist
-
-- [ ] Propellers intact (no cracks, bends, warping)
-- [ ] Motor connections secure (no loose wires)
-- [ ] Battery voltage 3.7–4.2V (1S LiPo)
-- [ ] Failsafe works (stop control → motors zero within 1 second)
-- [ ] Wireless link confirmed (telemetry received)
-- [ ] Flight area clear (10+ meter radius)
-- [ ] Firmware current
-- [ ] Color threshold calibrated (if autonomous mode)
-
----
-
-## References
-
-- [Espressif ESP32 Documentation](https://docs.espressif.com/projects/esp-idf/)
-- [Arduino ESP32 Core](https://github.com/espressif/arduino-esp32)
-- [Adafruit MPU6050 Library](https://github.com/adafruit/Adafruit_MPU6050)
-- [pygame Documentation](https://www.pygame.org/docs/)
-- [pyserial Documentation](https://pyserial.readthedocs.io/)
-- [Full CAD Model (Onshape)](https://cad.onshape.com/documents/6abb47ea8df48ed88ff41eff/w/e55858d9c5f248cb883d609c/e/1d23eafa7f8f630fb687ec6b)
-
----
-
-## License
-
-[Specify license here: MIT, GPL, Apache 2.0, etc.]
-
----
-
-## Contributing
-
-Contributions are welcome. Please:
-
-1. Fork the repository and create a feature branch
-2. Test changes before submitting a pull request
-3. Document changes in commit messages
-4. Follow code conventions (see Development section)
-5. Include safety warnings for hardware-related changes
-
----
-
-## Authors
-
-- **Swarm Robotics Club** — Project initiation and design
-- **Contributors** — [List contributors here]
-
----
-
-## Questions or Issues?
-
-Open an issue on GitHub or contact the project maintainers. See CONTRIBUTING.md for details.
-
----
-
-**Last updated:** 2026-09-25  
-**Status:** Active Development
+The full local project archive is at `project-archive/esp-fly/` in Patrick’s checkout. It holds every revision, the interactive viewers, editable CAD and the complete test and solver files. It is too large for GitHub.

@@ -1,0 +1,21 @@
+{
+  "earned": 58,
+  "overall_possible": 100,
+  "digital_possible": 58,
+  "physical_pending": 42,
+  "target": "greater than 95 plus release gates",
+  "checks": {
+    "G1": true,
+    "G2": true,
+    "G3": true,
+    "D1": true,
+    "D2": true,
+    "D3": true,
+    "W1": true,
+    "M1": true,
+    "S1": true,
+    "A1": true,
+    "R1": true,
+    "B1": true
+  }
+}

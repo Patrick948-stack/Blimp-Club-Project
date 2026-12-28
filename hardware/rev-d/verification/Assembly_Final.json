@@ -1,0 +1,59 @@
+{
+  "part_count": 44,
+  "pairs_checked": 946,
+  "volume_report_threshold_mm3": 0.002,
+  "overlaps": [
+    {
+      "a": "M1 right forward motor",
+      "b": "M1 wire bundle",
+      "volume_mm3": 0.00369
+    },
+    {
+      "a": "M4 left forward motor",
+      "b": "M4 wire bundle",
+      "volume_mm3": 0.00369
+    }
+  ],
+  "interface_distances": [
+    {
+      "a": "Frame and four propeller rings",
+      "b": "Envelope saddle",
+      "gap_mm": 0.0
+    },
+    {
+      "a": "Envelope saddle",
+      "b": "Compliant envelope patch -12",
+      "gap_mm": 0.0
+    },
+    {
+      "a": "Envelope saddle",
+      "b": "Compliant envelope patch +12",
+      "gap_mm": 0.0
+    },
+    {
+      "a": "Compliant envelope patch -12",
+      "b": "Helium envelope placeholder",
+      "gap_mm": 0.0
+    },
+    {
+      "a": "Compliant envelope patch +12",
+      "b": "Helium envelope placeholder",
+      "gap_mm": 0.0
+    },
+    {
+      "a": "Frame and four propeller rings",
+      "b": "ESP-FLY controller and integrated driver",
+      "gap_mm": 0.0
+    },
+    {
+      "a": "Frame and four propeller rings",
+      "b": "1S LiPo packaging proxy",
+      "gap_mm": 0.0
+    },
+    {
+      "a": "Frame and four propeller rings",
+      "b": "OV2640 camera carrier",
+      "gap_mm": 0.0
+    }
+  ]
+}

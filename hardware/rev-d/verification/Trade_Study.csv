@@ -1,0 +1,7 @@
+id,description,rail_width_mm,web_depth_mm,web_thickness_mm,volume_mm3,elements,M1_off_axis_max_mm,M1_thrust_max_mm,M2_lateral_max_mm,M2_up_max_mm,forward_ring_contact_max_mm
+a_C,Rev C rail and post (control),3.2,0,0,8363.3,48292,0.5649,0.1097,0.1627,0.1626,0.2967
+b_post,Aft post moved only,3.2,0,0,8388.5,48366,0.5649,0.1097,0.1638,0.1636,0.2967
+c_26_18,Web rail,2.6,1.8,1.44,8528.8,49187,0.2217,0.0986,0.1637,0.1636,0.2331
+d_24_26,Deeper web,2.4,2.6,1.44,8607.9,49492,0.1788,0.1024,0.1638,0.1636,0.2337
+e_30_12,Shallow web,3.0,1.2,1.44,8537.9,49888,0.274,0.0891,0.1637,0.1635,0.224
+f_24_18t12,Thin web,2.4,1.8,1.2,8423.7,49030,0.2486,0.1159,0.1638,0.1637,0.2698
