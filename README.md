@@ -55,13 +55,13 @@ The frame holds everything together, and its rings guard the sides of the propel
 <table>
 <tr>
 <td width="25%"><a href="hardware/original/README.md"><img src="docs/readme-assets/frame-original.webp" width="100%" alt="The original club frame"></a></td>
-<td width="25%"><a href="hardware/rev-b/README.md"><img src="docs/readme-assets/frame-rev-b.webp" width="100%" alt="Rev B frame"></a></td>
+<td width="25%"><a href="hardware/rev-b/Rev_B_View.stl"><img src="docs/readme-assets/frame-rev-b.webp" width="100%" alt="Rev B frame"></a></td>
 <td width="25%"><a href="hardware/rev-c/README.md"><img src="docs/readme-assets/frame-rev-c.webp" width="100%" alt="Rev C frame"></a></td>
 <td width="25%"><a href="#spin-it"><img src="docs/readme-assets/frame-rev-d.webp" width="100%" alt="Rev D frame"></a></td>
 </tr>
 <tr>
 <td><b>Original, by the club</b><br>13.59 g<br>Rings on the front two propellers only</td>
-<td><b>Rev B</b><br>12.76 g<br>Rings on all four, but the rear bends</td>
+<td><b><a href="hardware/rev-b/README.md">Rev B</a></b><br>12.76 g<br>Rings on all four, but the rear bends</td>
 <td><b>Rev C</b><br>12.63 g<br>Rear bends 72% less, but the front arms bend</td>
 <td><b>Rev D, latest</b><br>12.75 g<br>Front arms bend 58% less</td>
 </tr>
