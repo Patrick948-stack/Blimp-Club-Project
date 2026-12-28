@@ -1,269 +1,198 @@
-<p align="center"><img src="docs/images/rev-d-hero.png" width="100%" alt="ESP-FLY Rev D gondola with a gray printed frame, four guarded propellers, blue controller board and red camera board"></p>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme-assets/hero-light.svg">
+  <img src="docs/readme-assets/hero-dark.svg" width="100%" alt="ESP-FLY, an autonomous racing blimp. Animation of two simulated flights: the current code climbs over a balloon, and the proposed fix flies into it at 5.3 seconds.">
+</picture>
 
-<h1 align="center">ESP-FLY</h1>
-
-<p align="center"><b>A small autonomous blimp that finds balloons with a camera and flies into them.</b><br>
-Built on the original platform from Lehigh’s Swarm Robotics Club. Frame design study by Patrick Mulikuza.</p>
+<h3 align="center">A hand-sized robot under a helium balloon. It finds targets with a camera and flies into them.</h3>
 
 <p align="center">
-<a href="#play-with-it">Play with it</a> ·
-<a href="#every-frame-and-its-trade-offs">Versions</a> ·
-<a href="#test-results">Test results</a> ·
-<a href="#still-needs-work">Needs work</a> ·
-<a href="#review-the-code">Code review</a> ·
-<a href="#learn-it-in-one-hour-practices">Practices</a> ·
-<a href="#open-challenges">Challenges</a> ·
-<a href="docs/FIRMWARE_GUIDE.md">Firmware guide</a>
+<img src="https://img.shields.io/badge/ESP32--S3-C%2B%2B-55565c?style=flat-square&labelColor=2a2b2f" alt="ESP32-S3, C++">
+<img src="https://img.shields.io/badge/Simulation-MuJoCo-55565c?style=flat-square&labelColor=2a2b2f" alt="Simulation: MuJoCo">
+<img src="https://img.shields.io/badge/CAD-CadQuery-55565c?style=flat-square&labelColor=2a2b2f" alt="CAD: CadQuery">
+<img src="https://img.shields.io/badge/Stress_analysis-CalculiX-55565c?style=flat-square&labelColor=2a2b2f" alt="Stress analysis: CalculiX">
+<a href="https://github.com/Patrick948-stack/Blimp-Club-Project/issues"><img src="https://img.shields.io/github/issues/Patrick948-stack/Blimp-Club-Project?style=flat-square&labelColor=2a2b2f&color=55565c" alt="Open issues"></a>
 </p>
 
-| 58% less | 1.90 mm | 12.75 g | 0 → 27 of 27 |
+I redesigned the frame of a blimp from Lehigh's Swarm Robotics Club. Then I simulated the club's flight code on it and found that **it never touched a balloon it flew straight at**. This repository holds the redesigned frame, a proposed code fix, and the tests behind both.
+
+| 0 → 27 of 27 | 58% less | 361 | 58 of 100 |
 |:---:|:---:|:---:|:---:|
-| front arm bending than Rev C | smallest rear propeller gap | printed frame and saddle | simulated balloon contacts after a proposed code fix |
+| simulated contacts, before and after the fix | front arm bending than my last version | recorded test flights in simulation | points on my scorecard; the rest need real parts |
 
 > [!IMPORTANT]
-> **Rev D is the pilot version: the one to print and test first.** Every number here comes from computer models. Nothing has been printed or flown yet. See [what still needs work](#still-needs-work).
+> Every number here comes from computer models. The new frame, Rev D, has not been printed or flown yet. [See what is left](#what-is-not-proven-yet).
 
-## Play with it
+<p align="center">
+<a href="#the-bug">The bug</a> &nbsp;·&nbsp;
+<a href="#the-frame">The frame</a> &nbsp;·&nbsp;
+<a href="#how-it-flies">How it flies</a> &nbsp;·&nbsp;
+<a href="#what-is-not-proven-yet">What is not proven</a> &nbsp;·&nbsp;
+<a href="#explore">Explore</a> &nbsp;·&nbsp;
+<a href="#help-build-it">Help build it</a>
+</p>
 
-<p align="center"><img src="docs/images/rev-d-orbit.gif" width="800" alt="Rev D gondola turning on a dark background"></p>
+## The bug
 
-The **[interactive page](docs/index.html)** lets you turn Rev B, C and D, take them apart, bend them under load, replay the simulated flights and try three small engineering labs. GitHub shows that file as code, so open it on your own computer:
+The blimp has one motor that lifts and one that pushes down. The second could never run:
 
-1. [Open the file page](docs/index.html) and select **Download raw file**.
-2. Double-click the downloaded file. It works without internet.
+```diff
+- out.m2 = max(0, DEFAULT_UPWARD_POWER + correction);      // correction came from fabs(), so it is never negative
+- out.m3 = max(0, -(DEFAULT_UPWARD_POWER + correction));   // always 0
++ int vertical = DEFAULT_UPWARD_POWER + (pitchError > 0 ? -correction : correction);
++ out.m2 = max(0, vertical);
++ out.m3 = max(0, -vertical);
+```
 
-To look at a part right here on GitHub, open the [frame](hardware/rev-d/Rev_D_Frame.stl) or [saddle](hardware/rev-d/Rev_D_Saddle.stl) and drag to turn it.
+**Fixing it changed nothing.** The blimp still missed every balloon, so I added the other changes one at a time to see which one mattered.
 
-## Every frame and its trade-offs
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme-assets/contacts-light.svg">
+  <img src="docs/readme-assets/contacts-dark.svg" width="100%" alt="Simulated flights that touched the balloon: current code 0 of 27, steering fix 0 of 27, gentler turns and speed 3 of 27, keep going until contact 27 of 27">
+</picture>
 
-![The original parts, Rev B, Rev C and Rev D side by side](docs/images/frame-versions.png)
+The code was also turning toward the next balloon 0.6 to 0.9 m too early. It took all of the changes together to make contact.
 
-| | Original | Rev B | Rev C | **Rev D, pilot** |
-|---|---|---|---|---|
-| **Gains** | Proven club parts, simple to print | One frame, four propeller rings | Much stiffer rear, removable saddle | Stiffer front arms, one-tool screws |
-| **Gives up** | Heaviest, rings on the front pair only | Rear bends, tight propeller room | Front arms bend, needs two tools | 0.12 g heavier than Rev C, softer saddle |
-| Rear motor bending | Not tested | 0.592 mm | **0.164 mm** | 0.165 mm |
-| Front arm bending, pull and lift | Not tested | Not tested | 0.566 mm | **0.240 mm** |
-| Saddle bending, uneven load | Not tested | Not tested | **0.280 mm** | 0.312 mm |
-| Smallest rear propeller gap | Not measured | 1.00 mm | 1.45 mm | **1.90 mm** |
-| Printed weight, from CAD | 13.59 g | 12.76 g | **12.63 g** | 12.75 g |
-| Files | [STL and STEP](hardware) | Not in this repository | [Rev C](hardware/rev-c) | [Rev D](hardware/rev-d) |
+**Then I tested the test.** I reversed the steering on purpose, and the simple test still passed 18 of 27 flights. A harder test, with the balloon at nine heights, caught it.
 
-<details>
-<summary><b>What changed in Rev D</b></summary>
-
-![Rev C has flat front arms. Rev D adds a rib under each arm](docs/images/rev-d-ribs.png)
-
-1. **Ribs under the front arms.** Depth stiffens a beam far more than width does, so a narrow strip with a rib beats a wide flat one.
-2. **More room for the rear propellers.** The guard post now sits flush with the ring instead of poking inside it.
-3. **Nuts that hold themselves.** Each saddle nut sits in a six-sided pocket, so one 1.5 mm key does the job.
-
-[Engineering report](hardware/rev-d/Engineering_Report.md) · [Seven arm designs compared](hardware/rev-d/verification/Trade_Study.csv)
-
-</details>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme-assets/bug-test-light.svg">
+  <img src="docs/readme-assets/bug-test-dark.svg" width="100%" alt="At nine balloon heights the proposed fix touches 6 of 6 every time. The same code with steering reversed touches only when the balloon is level or 0.1 m high.">
+</picture>
 
 <details>
-<summary><b>What changed in Rev C</b></summary>
+<summary><b>Run it yourself</b></summary>
+<br>
 
-![Rendered orbit of the Rev C gondola showing the rear ribs, motor guards, electronics, and saddle](docs/images/rev-c-orbit.gif)
-
-I moved the aft motor bank 3 mm forward, added two ribs to stiffen its load path, widened the clearances around the propellers, and replaced the saddle pins with removable screw hardware.
-
-| Measure | Rev B | Rev C |
-|---|---:|---:|
-| Rear mount movement under a simulated 0.245 N upward load | 0.592 mm | **0.164 mm** |
-| Minimum nominal rotor-to-frame clearance in CAD | 1.00 mm | **1.45 mm** |
-| Printed frame and saddle, CAD estimate | 12.76 g | **12.63 g** |
-
-The removable hardware adds about 0.4 g to the estimated assembled dry mass. The minimum clearance in the combined tolerance and deflection screen was 0.383 mm. The 30° organic-support slice used 23.3 g of estimated filament, compared with 53.9 g for Rev C sliced flat with rectilinear supports. [Engineering report](hardware/rev-c/Engineering_Report.md)
-
-- [Structural results](hardware/rev-c/verification/Structural_Cases.csv) — 18 recorded CalculiX cases across mesh, load, and geometry comparisons.
-- [Assembly audit](hardware/rev-c/verification/Assembly_Final.json) — 946 component pairs screened.
-- [Rotor clearance screen](hardware/rev-c/verification/Combined_Clearance.json) and [waypoint approach screen](hardware/rev-c/verification/Waypoint_Approach.csv) — geometric and simulated checks.
-- [Engineering report](hardware/rev-c/Engineering_Report.md#benchmarks) — comparisons with Rev B, MochiSwarm, and the ARC kit, with scope and evidence identified for each.
-- [Evidence scorecard](hardware/rev-c/verification/Scorecard.csv) and [test log](hardware/rev-c/verification/Lead_Test_Log.csv) — 58/58 digital points and 58/100 overall at handoff. The remaining 42 points require physical evidence.
-
-</details>
-
-## Test results
-
-<p align="center"><img src="docs/images/rev-d-bend.gif" width="800" alt="The same load bends the Rev C arm 0.566 mm and the Rev D arm 0.240 mm"></p>
-
-**What you are looking at:** the same push on both frames, with the movement drawn 30 times larger. White parts move most. On Rev C the whole ring swings. On Rev D it barely does. That matters because a bent arm points its motor the wrong way.
-
-![Bending and propeller gap for Rev B, C and D](docs/images/rev-d-versions.png)
-
-For scale, a credit card is about 0.76 mm thick.
-
-**The code matters more than the frame.** The club’s current code climbs over the balloon and turns too early. A proposed fix flies into it.
-
-<p align="center"><img src="docs/images/rev-d-flight.gif" width="800" alt="Simulated flight. The current code passes over the balloon and the proposed fix touches it"></p>
-
-**What you are looking at:** a side view of one flight. The club’s current code can push up but never down, so it sails over the balloon. The proposed code steers both ways and keeps going until it touches.
-
-![Simulated balloon contacts out of 27 for four versions of the code](docs/images/rev-d-contacts.png)
-
-Each block is one simulated flight. We added the fixes one at a time to see which one did the work.
-
-<details>
-<summary><b>How the tests were done, and their limits</b></summary>
-
-- **Bending:** CalculiX, with the same loads and mesh size for both frames. The solver was first checked against beam theory and landed within 1%. [Structural cases](hardware/rev-d/verification/Structural_Cases.csv)
-- **Flight:** the club’s real flight-control code flying a MuJoCo blimp. Camera, drag and motor power were estimates. [27 flights per version](hardware/rev-d/verification/single.csv)
-- **Trying to break it:** the fix survived weaker motors, lost camera frames and 150 ms of delay. It failed with 5 g of extra lift. [Stress tests](hardware/rev-d/verification/robust.csv) · [Lift sweep](hardware/rev-d/verification/trim_sweep.csv)
-- **Is the test any good?** We reversed the up and down steering on purpose, and the simple test still passed 18 of 27 flights. A tougher test with nine balloon heights caught the bug, and the real fix passed all 54 flights. [See how](docs/CODE_REVIEW.md#is-the-test-any-good)
-- **Main limit:** the fix was tuned in the same simulator that tested it, so 27 of 27 is a good sign and not proof. It also has not finished a full course.
-
-</details>
-
-## Still needs work
-
-The pilot scores **58 out of 100** on the project’s own [scorecard](hardware/rev-d/verification/SCORECARD.csv). The other 42 points need real prints, measurements and flights.
-
-**Fix in code**
-
-| What | Why it matters | Done when |
-|---|---|---|
-| **Finish a full course** | No code version has touched all the balloons in 40 simulated tries. | 4 of 5 new simulated runs finish. |
-| **Turn after contact, not before** | The club's current code turns too early and missed all 27 simulated flights. The proposed fix is not reviewed or on the blimp yet. | The firmware lead reviews it, then 8 of 10 tethered tries make contact. |
-| **Correct the up and down aim scale** | One line in blimp.ino divides by the picture width instead of its height, so vertical aim is 25% too weak. No test here can detect it yet. | The line is changed and a new test shows the difference. |
-| **Cope with small lift errors** | The proposed code only works from about 5 g heavy to 2 g light. | It makes contact from 8 g heavy to 8 g light. |
-
-**Print and test**
-
-| What | Why it matters | Done when |
-|---|---|---|
-| **Print the fit coupon** | Nut pockets and motor holes exist only in CAD. | A real nut, screw and motor fit. |
-| **Prove the strength** | Nobody has loaded a printed frame. Stress where the ribs meet the deck is still uncertain. | Three prints pass the hanging-weight test. |
-| **Stop tethers reaching the propellers** | The rings are open at the front and back. One simulated tether got in. | A power-off pull test passes, with a cover if needed. |
-
-**Measure**
-
-| What | Why it matters | Done when |
-|---|---|---|
-| **Motor thrust and direction** | Thrust is assumed. All four motors together could sit right at the 100 g rule limit. | Thrust is measured at five power levels and each direction is confirmed. |
-| **Envelope size and weight** | 76.8 L and 18 g are assumptions, and a full fill is too light for the rules. | Both are measured and the blimp is trimmed to between 0 and 5 g heavy. |
-| **Nose-up tilt** | The motors sit well below the envelope, so pushing forward lifts the nose. | Tilt is measured at three power levels. |
-
-Full list with owners: [open risks](hardware/rev-d/OPEN_RISKS.md). Steps for the lab: [print and bench plan](hardware/rev-d/BENCH_AND_PRINT_PLAN.md).
-
-## Review the code
-
-Some of this code was written with AI help, so it needs a careful human review. The **[code review guide](docs/CODE_REVIEW.md)** is written for club members who have never seen it. For each change it shows the code before and after, explains it in plain words, gives you the question an experienced engineer would ask, and links to something to learn from.
-
-You can run every flight test on your own computer. This is the main one, from the main folder after [setup](docs/CODE_REVIEW.md#run-the-tests-yourself):
+This rebuilds the flight code and flies all 108 single-balloon flights, usually in under a minute. You need git, a C++ compiler and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ```bash
+git clone --depth 1 https://github.com/Patrick948-stack/Blimp-Club-Project.git
+cd Blimp-Club-Project
+uv venv simenv --python 3.12
+uv pip install -p simenv/bin/python -r sim/requirements.txt
+sh sim/build_controllers.sh
 simenv/bin/python sim/run_batch.py single --procs 4
 ```
 
-![The proposed fix makes contact at every balloon height, while the same code with a bug fails at most of them](docs/images/test-catches-bug.png)
-
-A passing test only means something if broken code fails it. That is the main idea in the guide.
-
-## Learn it in one-hour practices
-
-Each practice builds one skill, takes an hour or less, and ends with something to record and usually a graph. All the software is free. **[Open the practice guide](docs/PRACTICES.md)** for steps, videos and articles.
+</details>
 
 <details>
-<summary><b>See all 14 practices</b></summary>
+<summary><b>How far to trust these results</b></summary>
+<br>
 
-| | Practice | Skill | Tool | Time |
-|---|---|---|---|---:|
-| T01 | Read a real design | CAD inspection | FreeCAD | 45 min |
-| T02 | Predict before you simulate | Beam theory | This page and any spreadsheet | 45 min |
-| T03 | Prove the solver tells the truth | Finite element analysis | Gmsh and CalculiX | 60 min |
-| T04 | Compare two designs fairly | Matched comparison | CalculiX | 45 min |
-| T05 | Design your own arm | Parametric CAD and trade studies | CadQuery, Gmsh and CalculiX | 60 min |
-| T06 | Slice it three ways | Design for 3D printing | PrusaSlicer | 45 min |
-| T07 | Make it float | Buoyancy and error limits | This page and any spreadsheet | 45 min |
-| T08 | Tame the wobble | Feedback control | This page | 45 min |
-| T09 | Fly the real code in a simulator | Robot simulation | MuJoCo | 60 min |
-| T10 | Break it on purpose | Robustness testing | MuJoCo | 60 min |
-| T11 | Measure a real print | Metrology | Calipers and the lab printer | 60 min |
-| T13 | Review the flight code | Code review | Any browser or editor | 45 min |
-| T14 | Catch a bug on purpose | Test review | MuJoCo | 60 min |
-| T15 | Tell the story | Technical communication | Any editor | 45 min |
+- **Real:** the club's own flight code, compiled for a computer without changes.
+- **Estimated:** the camera, air drag and motor power.
+- **Tuned on the same simulator that tested it,** so 27 of 27 is a good sign and not proof.
+- **Survived:** weaker motors, lost camera frames and 150 ms of delay. [Stress tests](sim/results/robust.csv)
+- **Failed:** when the blimp was 4 g too light or 8 g too heavy. [Lift sweep](sim/results/trim_sweep.csv)
 
 </details>
 
-## Open challenges
+## The frame
 
-Nobody has solved these in this project yet. Pick one.
+<a href="hardware/README.md"><img src="docs/images/rev-d-orbit.gif" width="100%" alt="The Rev D frame turning, with four guarded propellers, a blue controller board and a red camera. Select it to open the 3D view."></a>
 
-| Challenge | Level | Today | Goal |
-|---|---|---|---|
-| **Finish a course** | Hard | 0 of 40 simulated runs complete all balloons. | Finish the four-balloon course in 4 of 5 new seeds. |
-| **Survive extra lift** | Medium | The proposed code only works from about -5 to +2 g. | Touch the balloon at every setting from -8 to +8 g. |
-| **Cut the support waste** | Medium | 13.2 of 23.7 g of frame filament is support. | Get below 10 g of support without adding weight to the frame. |
-| **Win back the saddle** | Medium | Rev D's saddle bends 11% more than Rev C's under an uneven load. | Match 0.280 mm and keep the one-tool screws. |
-| **Close the propeller face** | Hard | The rings are open at the front and back. A tether got in during one simulation. | Design a light cover, then estimate its weight and blocked area. |
-| **Calm the stress corner** | Hard | Peak stress where the rib meets the deck still changes with the mesh. | Add a rounded corner and show the stress settles within 5%. |
+<p align="center"><b><a href="hardware/README.md">Spin it yourself in 3D</a></b> &nbsp;·&nbsp; <a href="hardware/rev-d/ESP_FLY_Rev_D_Drawings_and_Specifications.pdf">Drawings</a> &nbsp;·&nbsp; <a href="hardware/rev-d/Engineering_Report.md">Engineering report</a></p>
 
-## Rev D files
+A bent arm points its motor the wrong way. On Rev C, the front arms were the weak spot, so Rev D adds a rib under each one. Here is the same push on both, with the movement drawn 30 times larger:
 
-| Use | Files |
-|---|---|
-| **Print** | [Fit coupon, print first](hardware/rev-d/Rev_D_Fit_Coupon.stl) · [Frame STL](hardware/rev-d/Rev_D_Frame.stl) · [Saddle STL](hardware/rev-d/Rev_D_Saddle.stl) · [Frame 3MF](hardware/rev-d/Rev_D_Frame_Orientation.3mf) · [Saddle 3MF](hardware/rev-d/Rev_D_Saddle_Orientation.3mf) |
-| **Build** | [Drawings, 8 sheets](hardware/rev-d/ESP_FLY_Rev_D_Drawings_and_Specifications.pdf) · [Parts list](hardware/rev-d/BOM.csv) |
-| **Edit** | [STEP files](hardware/rev-d/Rev_D_STEP_Files.zip) · [CadQuery source](hardware/rev-d/build_blimp.py) |
-| **Code** | [Proposed flight code](firmware_proposal/StateMachine.cpp) · [Flight simulator](sim/blimp_sim.py) |
-| **Check** | [Engineering report](hardware/rev-d/Engineering_Report.md) · [Test register](hardware/rev-d/verification/TEST_REGISTER.csv) · [All results](hardware/rev-d/verification) |
+<img src="docs/images/rev-d-bend.gif" width="100%" alt="The same load bends the Rev C arm 0.566 mm and the Rev D arm 0.240 mm">
 
-## How the system fits together
+The frame weighs 12.75 g with its saddle, so every gain had a price. This is the whole trade, including what got worse:
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme-assets/frame-light.svg">
+  <img src="docs/readme-assets/frame-dark.svg" width="100%" alt="Rev D compared with Rev C. Front arm bending 58% better, worst-case propeller gap 52% better, rear propeller gap 31% better, front ring knock 13% better, printed weight 1% worse, saddle bending 11% worse.">
+</picture>
+
+| Decision | Why | What it cost |
+|---|---|---|
+| Ribs under the front arms | Depth stiffens a beam far more than width | 0.12 g, and a stress corner that still needs checking |
+| Rear guard posts flush with the ring | More room for the propellers | Nothing measurable |
+| Pockets that hold the nuts | One 1.5 mm key does the whole job | The saddle bends 11% more |
+| No covers over the propellers | No thrust data yet to weigh them against | A balloon tether could get in ([#11](https://github.com/Patrick948-stack/Blimp-Club-Project/issues/11)) |
+
+## How it flies
 
 ```mermaid
 flowchart LR
-    CAM["Camera and IMU"] --> FLIGHT["ESP-FLY flight controller"]
-    FLIGHT --> MOTORS["Four motor outputs"]
-    FLIGHT <-->|ESP-NOW| RELAY["ESP32-S3 relay"]
-    RELAY <-->|USB serial| PC["Ground station"]
+    subgraph blimp["On the blimp"]
+        CAM["Camera<br/>320 x 240"] --> BRAIN["ESP32-S3<br/>flight code"]
+        IMU["Gyro"] --> BRAIN
+        BAT["Battery"] --> BRAIN
+        BRAIN --> FWD["M1, M4<br/>forward and turn"]
+        BRAIN --> VERT["M2, M3<br/>up and down"]
+    end
+    BRAIN <-->|ESP-NOW radio| RELAY["ESP32-S3<br/>relay"]
+    RELAY <-->|USB| PC["Ground station<br/>on a laptop"]
 ```
 
-The race objective is to make physical contact with tethered balloon waypoints in order. The flight code uses onboard vision to estimate target position. The virtual approach study tracks predicted contact separately from the camera-area trigger. [Competition reference](docs/COMPETITION.md) · [Flight sketch](examples/blimp/blimp.ino) · [Firmware and operations guide](docs/FIRMWARE_GUIDE.md)
+All flight decisions happen on the blimp. The laptop shows live data and can take over at any time.
 
-<details>
-<summary><b>Open setup and calibration resources</b></summary>
+```mermaid
+stateDiagram-v2
+    direction LR
+    Searching --> Tracking: balloon in view
+    Tracking --> Searching: balloon lost
+    Tracking --> Committed: balloon looks big
+    Committed --> Turning: 2 s later, after contact
+    Turning --> Searching: turn finished
+```
 
-- [Arduino setup and flashing](docs/FIRMWARE_GUIDE.md#installation--setup)
-- [Camera color calibration](docs/FIRMWARE_GUIDE.md#6-calibrate-camera-color-mask)
-- [Motor mapping and GPIO source](examples/blimp/blimp.ino)
-- [Ground-station interface](docs/ground-control-ui/README.md)
-- [Troubleshooting guide](docs/FIRMWARE_GUIDE.md#troubleshooting)
+The *Committed* step is the proposed fix. The club's code goes straight from *Tracking* to *Turning*. *Searching* has no real search yet: the blimp just keeps flying forward ([#3](https://github.com/Patrick948-stack/Blimp-Club-Project/issues/3)).
 
-The operating guide covers the original hardware build. Confirm the active firmware’s pin assignments and actual motor directions before testing Rev D.
+## What is not proven yet
 
-</details>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme-assets/score-light.svg">
+  <img src="docs/readme-assets/score-dark.svg" width="100%" alt="Scorecard: 58 of 100 points earned. The other 42 need real prints, measurements and flights.">
+</picture>
 
-## Tools I intend to learn
+The [scorecard](hardware/rev-d/verification/SCORECARD.csv) reserves 42 points for real hardware, so computer results alone cannot fill it. The biggest gaps:
 
-| Tool | What I plan to learn and verify |
+| Gap | Today | Issue |
+|---|---|:---:|
+| Finish a whole course | 0 of 40 recorded simulated runs | [#6](https://github.com/Patrick948-stack/Blimp-Club-Project/issues/6) |
+| Stop a turn if the gyro fails | The blimp keeps turning until someone steps in | [#4](https://github.com/Patrick948-stack/Blimp-Club-Project/issues/4) |
+| Prove the frame is strong enough | No printed frame has been loaded | [#10](https://github.com/Patrick948-stack/Blimp-Club-Project/issues/10) |
+| Know the real motor thrust | Assumed, and right at the 100 g rule limit | [#12](https://github.com/Patrick948-stack/Blimp-Club-Project/issues/12) |
+
+## Explore
+
+| If you have | Go to |
 |---|---|
-| [FreeCAD](https://www.freecad.org/download/) | Inspect the assembly, measure critical fits, and compare CAD with as-printed parts. |
-| [CadQuery](https://cadquery.readthedocs.io/en/latest/quickstart.html) | Change the frame parametrically and document why I selected one geometry over another. |
-| [Gmsh](https://gmsh.info/) and [CalculiX](https://anaconda.org/conda-forge/calculix) | Create and refine a mesh, replay the aft-thrust case, and verify load and reaction balance. |
-| [PrusaSlicer](https://www.prusa3d.com/p/prusaslicer/) and [Lehigh Design Labs](https://designlabs.lehigh.edu/design-labs-wilbur/3d-printing) | Compare support strategies, print a fit coupon, and record first-article measurements. |
-| [uv](https://docs.astral.sh/uv/getting-started/installation/) | Run the shared Python CAD and analysis scripts with reproducible dependencies. |
-| [Arduino IDE / Arduino-ESP32](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html) | Build and flash the test firmware, then verify motor mapping, telemetry, and command-loss behavior under lab supervision. |
-| [MochiSwarm / MuJoCo](https://github.com/TongshuWu1/mochi-swarm-sim) | Reproduce a simulated waypoint approach and compare true contact with the vision trigger. |
+| **2 minutes** | [Spin the frame in 3D](hardware/README.md), right here on GitHub |
+| **5 minutes** | The [interactive page](docs/index.html): take the frame apart, bend it and replay flights. Select **Download raw file**, then open it. It works offline. |
+| **15 minutes** | The [engineering report](hardware/rev-d/Engineering_Report.md), with every result and its limits |
+| **An hour** | One of 14 [hands-on practices](docs/PRACTICES.md), from beam theory to breaking the simulator |
 
-## Roadmap
+| Folder | What is inside |
+|---|---|
+| [`hardware`](hardware) | Every frame version, print files and drawings |
+| [`sim`](sim) | The flight simulator, its tests and results |
+| [`firmware_proposal`](firmware_proposal) | The proposed fix, explained change by change |
+| [`src`](src) and [`examples`](examples) | The club's flight code and sketches |
+| [`docs`](docs) | Guides, competition notes and the roadmap |
 
-- [x] Model the frame and assembly, and release Rev C engineering drawings for prototype review.
-- [x] Run digital fit, structural, and print-process screens.
-- [x] Release Rev D, the pilot version, with stiffer arms, simulated flights and one-hour practices.
-- [ ] Reproduce the arm and rear-load cases independently and print the fit coupon.
-- [ ] Verify printed fits and fastener retention, then run supervised propulsion and waypoint tests.
-- [ ] Finish a full simulated course, then a real one.
-- [ ] **Up next — Yo Ava.**
+## Help build it
 
-## Contributors
+Every known problem is an [issue](https://github.com/Patrick948-stack/Blimp-Club-Project/issues) with evidence, steps, what a good solution looks like and how to know it is done.
 
-- **[Patrick Mulikuza](https://github.com/Patrick948-stack):** frame design study (Rev B, Rev C and Rev D), tests, documentation and student guides
-- **[David Cai Liang](https://github.com/David-Cai-Liang):** original firmware, hardware and ground control software, with Lehigh's Swarm Robotics Club
+- **New to the project?** Start with a [good first issue](https://github.com/Patrick948-stack/Blimp-Club-Project/issues?q=is%3Aopen+label%3A%22good+first+issue%22).
+- **Have a 3D printer or a lab?** Take one that [needs a real part](https://github.com/Patrick948-stack/Blimp-Club-Project/issues?q=is%3Aopen+label%3A%22needs+a+real+part%22).
+- **Want a hard one?** [Finish the course](https://github.com/Patrick948-stack/Blimp-Club-Project/issues/6).
 
-## Project credit and local files
+See the [milestones](https://github.com/Patrick948-stack/Blimp-Club-Project/milestones) for the order of work, and [CONTRIBUTING](CONTRIBUTING.md) for how to send a change.
 
-Lehigh’s **Swarm Robotics Club** developed the original platform and firmware. **Patrick Mulikuza** owns the Rev B, Rev C and Rev D design study and is documenting its independent verification.
+## Contributor
 
-The full local project archive is at `project-archive/esp-fly/` in Patrick’s checkout. It holds every revision, the interactive viewers, editable CAD and the complete test and solver files. It is too large for GitHub.
+<table>
+<tr>
+<td width="110"><a href="https://github.com/Patrick948-stack"><img src="https://github.com/Patrick948-stack.png?size=200" width="90" alt="Patrick Mulikuza"></a></td>
+<td><b><a href="https://github.com/Patrick948-stack">Patrick Mulikuza</a></b><br>Mechanical engineering, Lehigh University<br>Frame design (Rev B, C and D), simulation and tests, proposed code fix, documentation</td>
+</tr>
+</table>
+
+**Built on** the original blimp by Lehigh's Swarm Robotics Club. [David Cai Liang](https://github.com/David-Cai-Liang) wrote the original firmware, hardware and ground station software.
+
+Some of the code and documentation was written with AI help. The [code review guide](docs/CODE_REVIEW.md) shows how to check it.

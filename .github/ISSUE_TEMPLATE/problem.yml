@@ -1,0 +1,30 @@
+name: Report a problem
+description: Something is wrong or missing in the code, the frame or the guides
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong?
+      description: What happens, and what should happen instead?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: How do you know?
+      description: Numbers, a photo, a log or a link to the line of code.
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where does the evidence come from?
+      options: [Measured on real hardware, Simulated, Read in the code or a guide, A guess to check]
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: How will we know it is fixed?

@@ -1,0 +1,7 @@
+# Keep GitHub's language bar about this project, not bundled libraries or generated pages.
+venv/** linguist-vendored
+**/__pycache__/** linguist-generated
+"src copy/**" linguist-vendored
+docs/** linguist-documentation
+*.stl binary
+*.3mf binary
