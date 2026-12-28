@@ -34,7 +34,7 @@ facet normal 0.1 -0.6 0.8 outer loop vertex -36.2 -41 -0.1 vertex -38.5 -40.1 0.
 endsolid Gondola
 ```
 
-<p align="center"><b><a href="hardware/README.md">Spin it taken apart</a></b> &nbsp;·&nbsp; <a href="hardware/rev-d/ESP_FLY_Rev_D_Drawings_and_Specifications.pdf">Engineering drawings</a> &nbsp;·&nbsp; <a href="hardware/rev-d/README.md">Print files</a></p>
+<p align="center"><b><a href="hardware/README.md">Spin it taken apart</a></b> &nbsp;·&nbsp; <a href="#engineering-drawings">Engineering drawings</a> &nbsp;·&nbsp; <a href="hardware/rev-d/README.md">Print files</a></p>
 
 ## What's inside
 
@@ -95,6 +95,33 @@ The same push on Rev C and Rev D, with the movement drawn 30 times larger. A ben
 | Pockets that hold the nuts | One 1.5 mm key does the whole job | The saddle bends 11% more |
 
 [How I chose the arm shape](hardware/rev-d/README.md#how-the-arm-was-chosen) · [Engineering report](hardware/rev-d/Engineering_Report.md)
+
+</details>
+
+## Engineering drawings
+
+The two printed parts of Rev D, with every size you need to picture them. In millimeters.
+
+<img src="docs/readme-assets/drawing-frame.svg" width="100%" alt="Rev D frame drawing in millimeters. Overall 88.4 long, 151.8 wide, 48.4 high. Front motors 112.25 apart, front propellers 62.50 ahead of the rear axis. Four rings 34.8 inside diameter, three motor seats 6.30, four saddle holes 1.80 on a 31.00 by 23.30 pattern.">
+
+<img src="docs/readme-assets/drawing-saddle.svg" width="100%" alt="Rev D saddle drawing in millimeters. Plate 42.00 by 24.00, 33.825 high, 29.30 across the feet, holes 31.00 apart, four hex nut pockets 3.35 across and 0.90 deep.">
+
+<details>
+<summary><b>See the full drawing sheets</b></summary>
+<br>
+
+Select a sheet to see it full size, or get all eight as a [PDF](hardware/rev-d/ESP_FLY_Rev_D_Drawings_and_Specifications.pdf). To edit or measure anything, use the [STEP files](hardware/rev-d/Rev_D_STEP_Files.zip).
+
+<table>
+<tr>
+<td width="50%"><a href="hardware/rev-d/drawings/sheet-3-frame.png"><img src="hardware/rev-d/drawings/sheet-3-frame.png" width="100%" alt="Rev D drawing sheet 3: Frame"></a><br><sub>3. Frame</sub></td>
+<td width="50%"><a href="hardware/rev-d/drawings/sheet-5-saddle.png"><img src="hardware/rev-d/drawings/sheet-5-saddle.png" width="100%" alt="Rev D drawing sheet 5: Saddle"></a><br><sub>5. Saddle</sub></td>
+</tr>
+<tr>
+<td width="50%"><a href="hardware/rev-d/drawings/sheet-4-frame-sections.png"><img src="hardware/rev-d/drawings/sheet-4-frame-sections.png" width="100%" alt="Rev D drawing sheet 4: Frame cross-sections"></a><br><sub>4. Frame cross-sections</sub></td>
+<td width="50%"><a href="hardware/rev-d/drawings/sheet-2-assembly-and-parts.png"><img src="hardware/rev-d/drawings/sheet-2-assembly-and-parts.png" width="100%" alt="Rev D drawing sheet 2: Assembly and parts list"></a><br><sub>2. Assembly and parts list</sub></td>
+</tr>
+</table>
 
 </details>
 

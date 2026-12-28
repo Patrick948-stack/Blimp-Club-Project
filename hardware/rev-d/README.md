@@ -21,6 +21,33 @@ I compared arm shapes under the same load. A deeper rib bends less but weighs mo
 | 2.6 mm wide, thicker rib | 8662 | 0.222 |
 | 2.4 mm wide, deepest rib | 8741 | 0.179 |
 
+## Drawings
+
+<img src="../../docs/readme-assets/drawing-frame.svg" width="100%" alt="Rev D frame drawing in millimeters. Overall 88.4 long, 151.8 wide, 48.4 high. Front motors 112.25 apart, front propellers 62.50 ahead of the rear axis. Four rings 34.8 inside diameter, three motor seats 6.30, four saddle holes 1.80 on a 31.00 by 23.30 pattern.">
+
+<img src="../../docs/readme-assets/drawing-saddle.svg" width="100%" alt="Rev D saddle drawing in millimeters. Plate 42.00 by 24.00, 33.825 high, 29.30 across the feet, holes 31.00 apart, four hex nut pockets 3.35 across and 0.90 deep.">
+
+**All eight sheets.** Select one to see it full size, or get the [PDF](ESP_FLY_Rev_D_Drawings_and_Specifications.pdf).
+
+<table>
+<tr>
+<td width="50%"><a href="drawings/sheet-1-general-arrangement.png"><img src="drawings/sheet-1-general-arrangement.png" width="100%" alt="Rev D drawing sheet 1: Whole blimp"></a><br><sub>1. Whole blimp</sub></td>
+<td width="50%"><a href="drawings/sheet-2-assembly-and-parts.png"><img src="drawings/sheet-2-assembly-and-parts.png" width="100%" alt="Rev D drawing sheet 2: Assembly and parts list"></a><br><sub>2. Assembly and parts list</sub></td>
+</tr>
+<tr>
+<td width="50%"><a href="drawings/sheet-3-frame.png"><img src="drawings/sheet-3-frame.png" width="100%" alt="Rev D drawing sheet 3: Frame"></a><br><sub>3. Frame</sub></td>
+<td width="50%"><a href="drawings/sheet-4-frame-sections.png"><img src="drawings/sheet-4-frame-sections.png" width="100%" alt="Rev D drawing sheet 4: Frame cross-sections"></a><br><sub>4. Frame cross-sections</sub></td>
+</tr>
+<tr>
+<td width="50%"><a href="drawings/sheet-5-saddle.png"><img src="drawings/sheet-5-saddle.png" width="100%" alt="Rev D drawing sheet 5: Saddle"></a><br><sub>5. Saddle</sub></td>
+<td width="50%"><a href="drawings/sheet-6-fit-coupon.png"><img src="drawings/sheet-6-fit-coupon.png" width="100%" alt="Rev D drawing sheet 6: Fit coupon"></a><br><sub>6. Fit coupon</sub></td>
+</tr>
+<tr>
+<td width="50%"><a href="drawings/sheet-7-exploded-and-bench-test.png"><img src="drawings/sheet-7-exploded-and-bench-test.png" width="100%" alt="Rev D drawing sheet 7: Taken apart, and the load test"></a><br><sub>7. Taken apart, and the load test</sub></td>
+<td width="50%"><a href="drawings/sheet-8-inspection.png"><img src="drawings/sheet-8-inspection.png" width="100%" alt="Rev D drawing sheet 8: Inspection checklist"></a><br><sub>8. Inspection checklist</sub></td>
+</tr>
+</table>
+
 ## Files
 
 | Use | Files |
