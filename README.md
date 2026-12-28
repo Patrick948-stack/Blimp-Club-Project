@@ -257,6 +257,11 @@ The operating guide covers the original hardware build. Confirm the active firmw
 - [ ] Finish a full simulated course, then a real one.
 - [ ] **Up next — Yo Ava.**
 
+## Contributors
+
+- **[Patrick Mulikuza](https://github.com/Patrick948-stack):** frame design study (Rev B, Rev C and Rev D), tests, documentation and student guides
+- **[David Cai Liang](https://github.com/David-Cai-Liang):** original firmware, hardware and ground control software, with Lehigh's Swarm Robotics Club
+
 ## Project credit and local files
 
 Lehigh’s **Swarm Robotics Club** developed the original platform and firmware. **Patrick Mulikuza** owns the Rev B, Rev C and Rev D design study and is documenting its independent verification.
