@@ -194,7 +194,7 @@ flowchart TB
     S["<b>Search</b><br>No balloon in view"] -->|"balloon in view"| T["<b>Track</b><br>Steer toward it"]
     T -->|"balloon lost"| S
     T -->|"balloon looks big"| C["<b>Commit</b><br>Keep going for 2 more seconds"]
-    C -->|"touched it"| U["<b>Turn</b><br>Face the next balloon"]
+    C -->|"then"| U["<b>Turn</b><br>Face the next balloon"]
     U --> S
     classDef step fill:#1b2740,stroke:#7f93b8,stroke-width:1.5px,color:#f3f5f8
     classDef fix fill:#e8483c,stroke:#ff8a80,stroke-width:1.5px,color:#ffffff
