@@ -9,9 +9,9 @@ one() { # name srcdir extra-flags
   n=$1; d=$2; shift 2
   rm -rf "build/$n.src"; mkdir "build/$n.src"
   cp "$d/StateMachine.cpp" "$d/StateMachine.h" "build/$n.src/"
-  cp "$F/motor.h" "build/$n.src/Motor.h"; cp "$F/Vision.h" "build/$n.src/"
-  cp "$F/motor.cpp" "build/$n.src/motor.cpp"
-  ${CXX:-c++} -std=c++17 -O2 -shared -fPIC -w -Ishim "-Ibuild/$n.src" "$@" shim/bridge.cpp "build/$n.src/StateMachine.cpp" "build/$n.src/motor.cpp" -o "build/$n.so"
+  cp "$F/Motor.h" "build/$n.src/Motor.h"; cp "$F/Vision.h" "build/$n.src/"
+  cp "$F/Motor.cpp" "build/$n.src/Motor.cpp"
+  ${CXX:-c++} -std=c++17 -O2 -shared -fPIC -w -Ishim "-Ibuild/$n.src" "$@" shim/bridge.cpp "build/$n.src/StateMachine.cpp" "build/$n.src/Motor.cpp" -o "build/$n.so"
 }
 one delivered $F
 # Ablation: only the pitch sign and vertical scale are corrected; every gain stays as delivered.
